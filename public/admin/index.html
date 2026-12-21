@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Administration – ACCA</title>
+  <link rel="icon" href="/logo-acca-compact.png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+
+  <main class="card admin-card">
+
+    <header class="brand admin-brand">
+      <img class="brand-logo" src="/logo-acca-compact.png" alt="Logo de l'ACCA">
+      <p class="brand-name">Demandes d'adhésion<br>Espace administration</p>
+      <div class="admin-session" id="session" hidden>
+        <span id="adminName"></span>
+        <button type="button" class="link-btn" id="logoutBtn">Se déconnecter</button>
+      </div>
+    </header>
+
+    <p class="muted" id="loading">Chargement…</p>
+
+    <!-- Connexion -->
+    <section id="loginView" class="login" hidden aria-labelledby="loginTitle">
+      <h1 id="loginTitle">Connexion</h1>
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="loginEmail">Adresse e-mail</label>
+          <input id="loginEmail" name="email" type="email" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="loginPassword">Mot de passe</label>
+          <input id="loginPassword" name="motDePasse" type="password" autocomplete="current-password" required>
+        </div>
+        <p class="notice notice-error" id="loginError" role="alert" hidden></p>
+        <div class="actions actions-end">
+          <button type="submit" class="btn btn-primary" id="loginBtn">Se connecter</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Liste des demandes -->
+    <section id="appView" hidden aria-labelledby="listTitle">
+      <h1 id="listTitle" class="admin-title">Demandes</h1>
+
+      <p class="notice notice-demo" id="testBanner" hidden>
+        Mode test : aucun e-mail n'est réellement envoyé (clé Brevo absente). Les e-mails s'affichent dans le terminal.
+      </p>
+
+      <div class="toolbar">
+        <div class="tabs" id="tabs" role="group" aria-label="Filtrer par statut">
+          <button type="button" class="tab" data-filter="En attente">En attente <span class="count"></span></button>
+          <button type="button" class="tab" data-filter="Accepté">Acceptées <span class="count"></span></button>
+          <button type="button" class="tab" data-filter="Refusé">Refusées <span class="count"></span></button>
+          <button type="button" class="tab" data-filter="">Toutes <span class="count"></span></button>
+        </div>
+        <div class="toolbar-right">
+          <input type="search" id="search" placeholder="Rechercher un nom, un e-mail…" aria-label="Rechercher">
+          <a class="btn btn-secondary btn-small" href="/api/admin/export.csv" download>Exporter (Excel)</a>
+        </div>
+      </div>
+
+      <p class="notice notice-error" id="listError" role="alert" hidden></p>
+
+      <div class="table-wrap">
+        <table class="list">
+          <thead>
+            <tr>
+              <th scope="col">Reçue le</th>
+              <th scope="col">Candidat</th>
+              <th scope="col">Ville</th>
+              <th scope="col">Statut</th>
+              <th scope="col">E-mails</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="muted empty-list" id="emptyList" hidden>Aucune demande ici pour le moment.</p>
+    </section>
+  </main>
+
+  <!-- Détail d'une demande -->
+  <dialog id="detail" class="detail" aria-labelledby="detailTitle">
+    <div class="detail-head">
+      <h2 id="detailTitle"></h2>
+      <button type="button" class="link-btn" id="closeDetail">Fermer</button>
+    </div>
+    <p id="detailStatus"></p>
+    <div id="detailBody" class="recap"></div>
+
+    <p class="notice notice-error" id="detailError" role="alert" hidden></p>
+
+    <div id="refuseBox" class="refuse-box" hidden>
+      <label for="motif">Motif du refus <span class="req" aria-hidden="true">*</span></label>
+      <p class="field-hint">Ce texte est envoyé tel quel au candidat.</p>
+      <textarea id="motif" rows="3" maxlength="1000"></textarea>
+      <div class="actions">
+        <button type="button" class="btn btn-secondary" id="cancelRefuse">Annuler</button>
+        <button type="button" class="btn btn-danger" id="confirmRefuse">Refuser et prévenir le candidat</button>
+      </div>
+    </div>
+
+    <div class="actions detail-actions" id="detailActions"></div>
+  </dialog>
+
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

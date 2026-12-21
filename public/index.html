@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demande d'adhésion – ACCA</title>
+  <meta name="description" content="Formulaire de demande d'adhésion à l'Association Congolaise de la Côte d'Azur (ACCA).">
+  <meta name="theme-color" content="#f1f5f4">
+  <link rel="icon" href="logo-acca-compact.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Icônes (réutilisées avec <use href="#i-...">) -->
+  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+      <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.9 3.1-7 7-7s7 3.1 7 7M16 4.5a3.5 3.5 0 0 1 0 7M18 13.5c2.4.8 4 3.1 4 6.5"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+      <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></symbol>
+    </defs>
+  </svg>
+
+  <main class="card" id="app">
+
+    <header class="brand">
+      <img class="brand-logo" src="logo-acca-compact.png" alt="Logo de l'ACCA">
+      <p class="brand-name">Association Congolaise<br>de la Côte d'Azur</p>
+    </header>
+
+    <h1>Demande d'adhésion</h1>
+
+    <noscript>
+      <p class="notice notice-error">JavaScript est nécessaire pour remplir ce formulaire. Veuillez l'activer dans votre navigateur.</p>
+    </noscript>
+
+    <div class="progress" id="progress">
+      <div class="progress-track" role="progressbar" aria-label="Progression du formulaire"
+          aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" id="progressTrack">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <span class="progress-text" id="progressText" aria-hidden="true">1 / 3</span>
+    </div>
+
+    <form id="adhesionForm" novalidate autocomplete="on">
+
+      <!-- Anti-spam : champ invisible que seuls les robots remplissent -->
+      <div class="hp" aria-hidden="true">
+        <label>Ne pas remplir <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+      </div>
+
+      <!-- ÉTAPE 1 : informations personnelles -->
+      <section class="step" data-step="1" aria-labelledby="step1-title">
+        <h2 id="step1-title" class="step-title" tabindex="-1">Vos informations</h2>
+
+        <div class="grid">
+          <div class="field">
+            <label for="prenom"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>Prénom <span class="req" aria-hidden="true">*</span></label>
+            <input id="prenom" name="prenom" type="text" autocomplete="given-name" required data-validate aria-describedby="prenom-error">
+            <p class="error" id="prenom-error" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="nom"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>Nom <span class="req" aria-hidden="true">*</span></label>
+            <input id="nom" name="nom" type="text" autocomplete="family-name" required data-validate aria-describedby="nom-error">
+            <p class="error" id="nom-error" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="naissance"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>Date de naissance <span class="req" aria-hidden="true">*</span></label>
+            <input id="naissance" name="naissance" type="date" autocomplete="bday" required data-validate aria-describedby="naissance-hint naissance-error">
+            <p class="field-hint" id="naissance-hint">Vous devez avoir au moins 18 ans pour adhérer.</p>
+            <p class="error" id="naissance-error" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="situation"><svg class="icon" aria-hidden="true"><use href="#i-briefcase"/></svg>Situation actuelle</label>
+            <select id="situation" name="situation" data-reveals="situationAutreWrap" data-reveal-when="Autre">
+              <option value="">Choisir…</option>
+              <option>Étudiant(e)</option>
+              <option>Salarié(e)</option>
+              <option>Indépendant(e) / entrepreneur</option>
+              <option>En recherche d'emploi</option>
+              <option>Retraité(e)</option>
+              <option>Autre</option>
+            </select>
+          </div>
+
+          <div class="field full conditional" id="situationAutreWrap" hidden>
+            <label for="situationAutre"><span class="arrow" aria-hidden="true">↳</span>Autre situation, précisez <span class="req" aria-hidden="true">*</span></label>
+            <input id="situationAutre" name="situationAutre" type="text" data-validate aria-describedby="situationAutre-error">
+            <p class="error" id="situationAutre-error" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="email"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>Adresse e-mail <span class="req" aria-hidden="true">*</span></label>
+            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required data-validate aria-describedby="email-error">
+            <p class="error" id="email-error" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="telephone"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>Téléphone <span class="req" aria-hidden="true">*</span></label>
+            <input id="telephone" name="telephone" type="tel" autocomplete="tel" inputmode="tel" required data-validate aria-describedby="telephone-error">
+            <p class="error" id="telephone-error" aria-live="polite"></p>
+          </div>
+
+          <div class="field full">
+            <label for="adresse"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Adresse <span class="req" aria-hidden="true">*</span></label>
+            <input id="adresse" name="adresse" type="text" autocomplete="address-line1" required data-validate aria-describedby="adresse-error">
+            <p class="error" id="adresse-error" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="cp"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Code postal <span class="req" aria-hidden="true">*</span></label>
+            <input id="cp" name="cp" type="text" maxlength="20" autocomplete="postal-code" required data-validate aria-describedby="cp-hint cp-error">
+            <p class="field-hint" id="cp-hint">Les codes postaux alphanumériques sont acceptés.</p>
+            <p class="error" id="cp-error" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="ville"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Ville <span class="req" aria-hidden="true">*</span></label>
+            <input id="ville" name="ville" type="text" autocomplete="address-level2" required data-validate aria-describedby="ville-error">
+            <p class="error" id="ville-error" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="actions actions-end">
+          <button type="button" class="btn btn-primary" data-action="next">Continuer <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      <!-- ÉTAPE 2 : démarche et engagements -->
+      <section class="step" data-step="2" aria-labelledby="step2-title" hidden>
+        <h2 id="step2-title" class="step-title" tabindex="-1">Votre démarche</h2>
+
+        <div class="grid">
+          <div class="field full">
+            <label for="motivation"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>Pourquoi souhaitez-vous rejoindre l'ACCA ? <span class="req" aria-hidden="true">*</span></label>
+            <textarea id="motivation" name="motivation" rows="4" maxlength="1000" required data-validate aria-describedby="motivation-error"></textarea>
+            <p class="error" id="motivation-error" aria-live="polite"></p>
+          </div>
+
+          <div class="field full">
+            <label for="connu"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>Comment avez-vous connu l'ACCA ?</label>
+            <select id="connu" name="connu" data-reveals="connuAutreWrap" data-reveal-when="Autre">
+              <option value="">Choisir…</option>
+              <option>Par un proche ou un membre</option>
+              <option>Réseaux sociaux</option>
+              <option>Lors d'un événement</option>
+              <option>Autre</option>
+            </select>
+          </div>
+
+          <div class="field full conditional" id="connuAutreWrap" hidden>
+            <label for="connuAutre"><span class="arrow" aria-hidden="true">↳</span>Autre, précisez <span class="req" aria-hidden="true">*</span></label>
+            <input id="connuAutre" name="connuAutre" type="text" data-validate aria-describedby="connuAutre-error">
+            <p class="error" id="connuAutre-error" aria-live="polite"></p>
+          </div>
+
+          <fieldset class="field full choices">
+            <legend><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>Comment souhaitez-vous participer à la vie de l'association ?</legend>
+            <div class="choice-list">
+              <label class="check"><input type="checkbox" name="participation" value="Bénévolat"> Bénévolat</label>
+              <label class="check"><input type="checkbox" name="participation" value="Organisation d'événements"> Organisation d'événements</label>
+              <label class="check"><input type="checkbox" name="participation" value="Entraide et solidarité"> Entraide et solidarité</label>
+              <label class="check"><input type="checkbox" name="participation" value="Communication et réseaux sociaux"> Communication et réseaux sociaux</label>
+              <label class="check"><input type="checkbox" name="participation" value="Autre" data-reveals="participationAutreWrap"> Autre</label>
+            </div>
+          </fieldset>
+
+          <div class="field full conditional" id="participationAutreWrap" hidden>
+            <label for="participationAutre"><span class="arrow" aria-hidden="true">↳</span>Autre participation, précisez <span class="req" aria-hidden="true">*</span></label>
+            <input id="participationAutre" name="participationAutre" type="text" data-validate aria-describedby="participationAutre-error">
+            <p class="error" id="participationAutre-error" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="consents">
+          <div class="field consent-field">
+            <label class="check" for="accepteStatuts">
+              <input type="checkbox" id="accepteStatuts" name="accepteStatuts" required data-validate aria-describedby="accepteStatuts-error">
+              <span>J'ai lu et j'accepte les statuts de l'ACCA. <span class="req" aria-hidden="true">*</span></span>
+            </label>
+            <a class="doc-link" id="statutsLink" href="#" target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-doc"/></svg>Consulter les statuts</a>
+            <p class="error" id="accepteStatuts-error" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label class="check" for="droitsCiviques">
+              <input type="checkbox" id="droitsCiviques" name="droitsCiviques" required data-validate aria-describedby="droitsCiviques-error">
+              <span>Je déclare jouir de mes droits civiques. <span class="req" aria-hidden="true">*</span></span>
+            </label>
+            <p class="error" id="droitsCiviques-error" aria-live="polite"></p>
+          </div>
+
+          <div class="field consent-field">
+            <label class="check" for="consentDonnees">
+              <input type="checkbox" id="consentDonnees" name="consentDonnees" required data-validate aria-describedby="consentDonnees-error">
+              <span>J'accepte que mes données soient utilisées pour traiter ma demande d'adhésion. <span class="req" aria-hidden="true">*</span></span>
+            </label>
+            <a class="doc-link" id="privacyLink" href="#" target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-doc"/></svg>Consulter la politique de confidentialité</a>
+            <p class="error" id="consentDonnees-error" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label class="check"><input type="checkbox" name="newsletter"> <span>Je souhaite recevoir les informations et actualités de l'ACCA.</span></label>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-secondary" data-action="back"><span aria-hidden="true">←</span> Retour</button>
+          <button type="button" class="btn btn-primary" data-action="next">Continuer <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      <!-- ÉTAPE 3 : récapitulatif -->
+      <section class="step" data-step="3" aria-labelledby="step3-title" hidden>
+        <h2 id="step3-title" class="step-title" tabindex="-1">Récapitulatif</h2>
+        <p class="step-intro">Vérifiez que vos informations sont correctes. Vous pouvez les modifier avant d'envoyer votre demande.</p>
+
+        <div id="recap" class="recap"></div>
+
+        <div class="notice">
+          <svg class="icon icon-lg" aria-hidden="true"><use href="#i-info"/></svg>
+          <p>L'envoi de ce formulaire ne constitue pas une adhésion formelle à l'ACCA. Votre demande sera examinée sous 72 h maximum et vous serez informé(e) de la décision par e-mail. L'adhésion ne sera effective qu'après confirmation et accomplissement des formalités requises.</p>
+        </div>
+
+        <p class="notice notice-error" id="submitError" role="alert" hidden></p>
+
+        <div class="actions">
+          <button type="button" class="btn btn-secondary" data-action="back"><span aria-hidden="true">←</span> Retour</button>
+          <button type="submit" class="btn btn-primary" id="submitBtn">Envoyer ma demande <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      <p class="legend"><span class="req" aria-hidden="true">*</span> Champs obligatoires</p>
+    </form>
+
+    <!-- Confirmation après envoi -->
+    <section id="success" class="success" hidden aria-labelledby="success-title">
+      <div class="success-icon"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></div>
+      <h2 id="success-title" tabindex="-1">Votre demande a bien été enregistrée</h2>
+      <p>Merci d'avoir rempli le formulaire. L'adresse e-mail indiquée est <strong id="successEmail"></strong>.</p>
+      <p id="successMessage"></p>
+    </section>
+
+  </main>
+
+  <script src="form.js"></script>
+</body>
+</html>

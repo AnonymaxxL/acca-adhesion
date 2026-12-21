@@ -1,0 +1,139 @@
+/* Espace admin : complète style.css (mêmes couleurs, mêmes boutons). */
+
+.admin-card { max-width: 1120px; }
+
+.admin-brand { flex-wrap: wrap; }
+.admin-session {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.muted { color: var(--muted); }
+
+.admin-title { margin: 22px 0 18px; text-align: left; font-size: 1.8rem; }
+.admin-title::after { margin: 10px 0 0; }
+
+.login { max-width: 420px; margin: 0 auto; }
+.login .field { margin-top: 16px; }
+.login h1 { font-size: 1.8rem; }
+
+/* ---------- Barre d'outils ---------- */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 18px 0;
+}
+.toolbar-right { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.toolbar-right input[type="search"] {
+  width: 280px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  font: inherit;
+}
+.toolbar-right input[type="search"]:focus-visible {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px rgba(23, 107, 112, .16);
+}
+
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tab {
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--navy);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tab[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+.tab:focus-visible { outline: 3px solid rgba(23, 107, 112, .4); outline-offset: 2px; }
+.tab .count { font-weight: 500; opacity: .85; }
+
+.btn-small { min-height: 44px; padding: 8px 18px; font-size: .95rem; text-decoration: none; }
+.btn-danger { background: var(--error); border-color: var(--error); color: #fff; }
+.btn-danger:hover { filter: brightness(.92); }
+.link-danger { color: var(--error); }
+
+/* ---------- Tableau ---------- */
+.table-wrap { overflow-x: auto; }
+.list { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.list th {
+  padding: 10px 12px;
+  border-bottom: 2px solid var(--blue-soft);
+  color: var(--muted);
+  font-size: .85rem;
+  text-align: left;
+  white-space: nowrap;
+}
+.list td { padding: 10px 12px; border-bottom: 1px solid var(--blue-soft); vertical-align: top; }
+.list tbody tr:hover { background: #f7faf9; }
+.list .person { padding: 0; text-align: left; font-size: 1rem; }
+.list .sub { display: block; color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; }
+.empty-list { margin: 22px 0; text-align: center; }
+
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: .85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.badge-attente { background: #fff2d6; color: #7a5600; }
+.badge-accepte { background: #e3f4ea; color: var(--ok); }
+.badge-refuse { background: #fde8ec; color: var(--error); }
+
+.mail-ok { color: var(--ok); font-weight: 600; }
+.mail-warn { color: var(--error); font-weight: 700; }
+
+/* ---------- Détail ---------- */
+.detail {
+  width: min(760px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  padding: clamp(18px, 4vw, 32px);
+  border: 0;
+  border-radius: var(--radius-card);
+  box-shadow: 0 22px 60px rgba(23, 50, 58, .25);
+  color: var(--text);
+  font-family: var(--font);
+}
+.detail::backdrop { background: rgba(23, 50, 58, .45); }
+.detail-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.detail-head h2 { margin: 0; color: var(--navy); font-size: 1.4rem; }
+.detail .recap { margin-top: 12px; }
+.detail .marker-fail { color: var(--error); }
+.detail-actions { flex-wrap: wrap; justify-content: flex-start; margin-top: 22px; }
+.detail-actions .spacer { flex: 1; }
+
+.refuse-box {
+  margin-top: 20px;
+  padding: 16px 18px;
+  border: 1.5px solid #f2c4cc;
+  border-radius: var(--radius);
+  background: #fff8f9;
+}
+.refuse-box label { margin-bottom: 4px; }
+.refuse-box textarea { margin-top: 8px; }
+.refuse-box .actions { margin-top: 14px; }
+
+@media (max-width: 639px) {
+  .admin-session { margin-left: 0; }
+  .list thead { display: none; }
+  .list, .list tbody, .list tr, .list td { display: block; width: 100%; }
+  .list tr { padding: 10px 0; border-bottom: 1px solid var(--blue-soft); }
+  .list td { padding: 3px 0; border: 0; }
+  .detail-actions .btn { width: 100%; }
+}

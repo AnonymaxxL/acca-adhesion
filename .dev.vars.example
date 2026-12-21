@@ -1,0 +1,4 @@
+# Copie ce fichier sous le nom .dev.vars pour envoyer de vrais e-mails pendant les tests sur ton PC.
+# Sans ce fichier (ou sans clé), rien n'est envoyé : les e-mails s'affichent dans le terminal.
+# Ne partage jamais le fichier .dev.vars : il contient ta clé secrète.
+BREVO_API_KEY=xkeysib-colle-ta-cle-ici

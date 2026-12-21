@@ -1,0 +1,17 @@
+{
+  "name": "acca-adhesion",
+  "private": true,
+  "type": "module",
+  "description": "Formulaire d'adhésion de l'ACCA : Cloudflare Workers + base D1 + e-mails Brevo.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "db:local": "wrangler d1 migrations apply acca-adhesion --local",
+    "db:distant": "wrangler d1 migrations apply acca-adhesion --remote",
+    "admin:creer": "node scripts/creer-admin.mjs",
+    "test": "node --test",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.2"
+  }
+}
