@@ -98,34 +98,40 @@ export function secretariatEmail(demande, adminUrl, env) {
   };
 }
 
-// Guide du paiement HelloAsso, étape par étape. Libellés relevés sur le parcours d'adhésion
-// HelloAsso (Choix de l'adhésion > Adhérents > Coordonnées > Récapitulatif).
+// Guide du paiement HelloAsso, étape par étape. Libellés relevés sur la campagne 2026-2027
+// (choix de la formule > panier > Adhérents > Payeur > Récapitulatif). À relire si HelloAsso change sa page.
 // La cotisation est fixée par les statuts (article 6).
 // Les libellés HelloAsso sont entre « » (dans les deux versions) ; ** ** met en gras dans la version HTML.
 const PAYMENT_STEPS = [
   {
     title: "Choisissez votre formule",
-    text: "À l’étape **« Choix de l’adhésion »**, choisissez **une seule** formule : **5 € par mois** ou **60 € par an**. Si un don supplémentaire vous est proposé, il est facultatif. Cliquez sur **« Suivant »**.",
+    text:
+      "La page s’ouvre sur les deux formules : **« Cotisation mensuelle »** (5 € par mois) ou **« Adhésion Annuelle »** (60 € en une fois). Choisissez-en **une seule** et cliquez sur **« Sélectionner »**.\n" +
+      "En bas de la page, le don à l’ACCA est facultatif : vous pouvez le laisser à **0 €**.",
   },
   {
-    title: "Indiquez qui adhère",
-    text: "À l’étape **« Adhérents »**, indiquez votre prénom et votre nom. Si c’est vous qui payez, cochez **« Cet adhérent va effectuer le paiement »**. Cliquez sur **« Suivant »**.",
+    title: "Ajoutez l’adhérent au panier",
+    text:
+      "Tapez votre prénom et votre nom, cliquez sur **« Enregistrer »**, puis sur **« Ajouter au panier »**. Dans le panier, cliquez sur **« Valider le panier »**.\n" +
+      "Pour la cotisation mensuelle, le panier affiche 60 € : c’est le total de l’année, réglé en 12 fois 5 € (5 € aujourd’hui, puis 5 € chaque mois).",
   },
   {
-    title: "Vos coordonnées",
-    text: "Remplissez vos coordonnées, de préférence avec la même adresse e-mail que dans votre demande d’adhésion. Cliquez sur **« Étape suivante »**.",
+    title: "Complétez vos informations",
+    text:
+      "Écran **« Adhérents »** : indiquez votre numéro de téléphone dans **« Contact »**, cochez **« Cet adhérent va effectuer le paiement »** et cliquez sur **« Continuer »**.\n" +
+      "Écran **« Payeur »** : tapez deux fois votre adresse e-mail, de préférence la même que dans votre demande d’adhésion, puis cliquez sur **« Voir le récapitulatif »**.",
   },
   {
     title: "Important : la contribution à HelloAsso",
     warning: true,
     text:
-      "Au **« Récapitulatif »**, HelloAsso ajoute automatiquement une ligne **« Votre contribution au fonctionnement de HelloAsso »**. Cette somme ne va pas à l’ACCA et elle est facultative.\n" +
-      "Si vous ne souhaitez pas la verser : cliquez sur **« Modifier ma contribution »** (ou **« Modifier »**), faites glisser le curseur tout à gauche ou tapez **0** dans la case **« votre soutien »**, puis cliquez sur **« Valider »**.\n" +
-      "Vérifiez ensuite que le montant **« À régler aujourd’hui »** est bien de **5 €** ou de **60 €**, selon votre formule.",
+      "Au **« Récapitulatif »**, HelloAsso ajoute d’office une ligne **« Votre contribution à HelloAsso »** (par exemple 0,54 € par échéance). Cette somme ne va pas à l’ACCA et elle est **facultative**.\n" +
+      "Si vous ne souhaitez pas la verser : cliquez sur **« Modifier »** sous cette ligne, puis sur **« Autre montant »**, et tapez **0** dans la case **« Saisir un montant libre »**.\n" +
+      "Vérifiez ensuite que le **« Total »** est bien de **60 €** (pour la cotisation mensuelle : 5 € par échéance).",
   },
   {
     title: "Payez",
-    text: "Cochez les cases demandées (conditions d’utilisation), cliquez sur **« Valider et payer »**, puis réglez par carte bancaire.",
+    text: "Cochez la case des **Conditions Générales d’Utilisation**, puis cliquez sur le bouton de paiement et réglez par carte bancaire.",
   },
 ];
 
