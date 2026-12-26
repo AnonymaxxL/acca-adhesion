@@ -114,33 +114,30 @@ export function secretariatEmail(demande, adminUrl, env) {
 const PAYMENT_STEPS = [
   {
     title: "Choisissez votre formule",
-    text:
-      "La page s’ouvre sur les deux formules : **« Cotisation mensuelle »** (5 € par mois) ou **« Adhésion Annuelle »** (60 € en une fois). Choisissez-en **une seule** et cliquez sur **« Sélectionner »**.\n" +
-      "En bas de la page, le don à l’ACCA est facultatif : vous pouvez le laisser à **0 €**.",
+    text: "**« Cotisation mensuelle »** (5 € par mois) ou **« Adhésion Annuelle »** (60 € en une fois), puis **« Sélectionner »**. Le don à l’ACCA, en bas de la page, est facultatif.",
   },
   {
-    title: "Ajoutez l’adhérent au panier",
+    title: "Remplissez le panier",
     text:
-      "Tapez votre prénom et votre nom, cliquez sur **« Enregistrer »**, puis sur **« Ajouter au panier »**. Dans le panier, cliquez sur **« Valider le panier »**.\n" +
-      "Pour la cotisation mensuelle, le panier affiche 60 € : c’est le total de l’année, réglé en 12 fois 5 € (5 € aujourd’hui, puis 5 € chaque mois).",
+      "Votre prénom et votre nom, puis **« Enregistrer »**, **« Ajouter au panier »** et **« Valider le panier »**.\n" +
+      "En mensuel, le panier affiche 60 € : c’est le total de l’année, payé 5 € par mois.",
   },
   {
     title: "Complétez vos informations",
     text:
-      "Écran **« Adhérents »** : indiquez votre numéro de téléphone dans **« Contact »**, cochez **« Cet adhérent va effectuer le paiement »** et cliquez sur **« Continuer »**.\n" +
-      "Écran **« Payeur »** : tapez deux fois votre adresse e-mail, de préférence la même que dans votre demande d’adhésion, puis cliquez sur **« Voir le récapitulatif »**.",
+      "Votre téléphone, la case **« Cet adhérent va effectuer le paiement »**, puis **« Continuer »**.\n" +
+      "Votre e-mail (de préférence celui de votre demande), puis **« Voir le récapitulatif »**.",
   },
   {
     title: "Important : la contribution à HelloAsso",
     warning: true,
     text:
-      "Au **« Récapitulatif »**, HelloAsso ajoute d’office une ligne **« Votre contribution à HelloAsso »** (par exemple 0,54 € par échéance). Cette somme ne va pas à l’ACCA et elle est **facultative**.\n" +
-      "Si vous ne souhaitez pas la verser : cliquez sur **« Modifier »** sous cette ligne, puis sur **« Autre montant »**, et tapez **0** dans la case **« Saisir un montant libre »**.\n" +
-      "Vérifiez ensuite que le **« Total »** est bien de **60 €** (pour la cotisation mensuelle : 5 € par échéance).",
+      "Au récapitulatif, HelloAsso ajoute d’office **« Votre contribution à HelloAsso »**. Elle ne va pas à l’ACCA et elle est **facultative**.\n" +
+      "Pour la retirer : **« Modifier »**, puis **« Autre montant »**, et tapez **0**. Le **« Total »** doit alors être de **60 €** (en mensuel : 5 € par échéance).",
   },
   {
     title: "Payez",
-    text: "Cochez la case des **Conditions Générales d’Utilisation**, puis cliquez sur le bouton de paiement et réglez par carte bancaire.",
+    text: "Cochez les **Conditions Générales d’Utilisation** et réglez par carte bancaire.",
   },
 ];
 
@@ -205,7 +202,7 @@ export function acceptanceEmail(demande, env, lien = env.HELLOASSO_URL) {
       greeting: `Bonjour ${demande.prenom},`,
       paragraphs: [
         "Votre demande d’adhésion à l’ACCA a été acceptée.",
-        "Pour finaliser votre adhésion, il vous reste à régler votre cotisation sur HelloAsso, la plateforme de paiement de l’association. Voici comment faire, en quelques minutes :",
+        "Pour finaliser votre adhésion, il vous reste à régler votre cotisation sur HelloAsso, la plateforme de paiement de l’association. Cela prend quelques minutes.",
       ],
       block: stepsBlock(PAYMENT_STEPS),
       cta: { label: "Régler ma cotisation", url: lien },

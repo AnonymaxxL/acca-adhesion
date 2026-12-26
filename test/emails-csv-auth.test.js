@@ -53,9 +53,9 @@ test("l'e-mail d'acceptation guide le paiement HelloAsso, contribution comprise"
   // Les espaces insécables (guillemets, euros) sont ramenés à des espaces pour les vérifications.
   const t = mail.text.replace(/\u00a0/g, " ");
   assert.match(t, /« Cotisation mensuelle » \(5 € par mois\) ou « Adhésion Annuelle » \(60 € en une fois\)/);
-  assert.match(t, /cliquez sur « Modifier » sous cette ligne, puis sur « Autre montant »/);
-  assert.match(t, /tapez 0 dans la case « Saisir un montant libre »/);
-  assert.match(t, /le « Total » est bien de 60 €/);
+  assert.match(t, /Pour la retirer : « Modifier », puis « Autre montant », et tapez 0\./);
+  assert.match(t, /Le « Total » doit alors être de 60 €/);
+  assert.match(t, /En mensuel, le panier affiche 60 € : c’est le total de l’année/);
   assert.match(mail.text, /«\u00a0Sélectionner\u00a0»/);
   // Le guide vient avant le bouton de paiement.
   assert.ok(mail.text.indexOf("4. Important") < mail.text.indexOf("Régler ma cotisation :"));
