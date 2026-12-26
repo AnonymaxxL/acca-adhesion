@@ -19,6 +19,7 @@
       <nav class="admin-session" id="session" hidden aria-label="Mon compte">
         <span id="adminName"></span>
         <button type="button" class="link-btn" id="teamBtn">Équipe</button>
+        <button type="button" class="link-btn" id="payBtn">Lien de paiement</button>
         <button type="button" class="link-btn" id="accountBtn">Mon mot de passe</button>
         <button type="button" class="link-btn" id="logoutBtn">Se déconnecter</button>
       </nav>
@@ -193,6 +194,34 @@
       <p class="field-hint">Elle reçoit un e-mail avec un lien pour choisir son mot de passe (valable 3 jours).</p>
       <div class="actions actions-end">
         <button type="submit" class="btn btn-primary">Envoyer l'invitation</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Lien de paiement HelloAsso -->
+  <dialog id="payDialog" class="detail narrow-dialog" aria-labelledby="payTitle">
+    <div class="detail-head">
+      <h2 id="payTitle">Lien de paiement</h2>
+      <button type="button" class="link-btn" data-close>Fermer</button>
+    </div>
+    <p class="field-hint">Ce lien HelloAsso est envoyé aux candidats acceptés pour régler leur cotisation. Il change à chaque saison : dès que la nouvelle campagne d'adhésion est ouverte sur HelloAsso, collez son lien ici.</p>
+
+    <div class="pay-current">
+      <p class="pay-label">Lien envoyé en ce moment</p>
+      <a id="payCurrent" target="_blank" rel="noopener"></a>
+      <p class="pay-info" id="payInfo"></p>
+    </div>
+
+    <form id="payForm" novalidate>
+      <div class="field">
+        <label for="payLink">Nouveau lien</label>
+        <input id="payLink" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.helloasso.com/associations/…" required>
+        <p class="field-hint">Sur HelloAsso, ouvrez la campagne d'adhésion de la saison et copiez l'adresse de la page. Le site ajoute lui-même « /widget » à la fin : le lien ouvrira directement le choix de la formule.</p>
+      </div>
+      <p class="notice notice-error" id="payError" role="alert" hidden></p>
+      <p class="notice" id="payDone" role="status" hidden></p>
+      <div class="actions actions-end">
+        <button type="submit" class="btn btn-primary">Enregistrer le lien</button>
       </div>
     </form>
   </dialog>

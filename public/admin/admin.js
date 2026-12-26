@@ -731,6 +731,56 @@
     }
   });
 
+  /* ---------- Lien de paiement HelloAsso ---------- */
+  function showPayLink(data) {
+    const link = $("payCurrent");
+    if (data.lien) {
+      link.href = data.lien;
+      link.textContent = data.lien;
+    } else {
+      link.removeAttribute("href");
+      link.textContent = "Aucun lien pour le moment : les e-mails d'acceptation attendent un lien.";
+    }
+    $("payInfo").textContent = data.parDefaut
+      ? "Lien d'origine du site."
+      : "Changé le " + formatDateTime(data.modifieLe) + " par " + data.modifiePar + ".";
+  }
+
+  $("payBtn").addEventListener("click", async () => {
+    $("payForm").reset();
+    showError($("payError"), null);
+    $("payDone").hidden = true;
+    $("payCurrent").textContent = "Chargement…";
+    $("payCurrent").removeAttribute("href");
+    $("payInfo").textContent = "";
+    $("payDialog").showModal();
+    try {
+      showPayLink(await api("/reglages/helloasso"));
+    } catch (error) {
+      $("payCurrent").textContent = "";
+      showError($("payError"), error);
+    }
+  });
+
+  $("payForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    showError($("payError"), null);
+    $("payDone").hidden = true;
+    busy($("payForm"), async () => {
+      try {
+        const data = await api("/reglages/helloasso", { method: "POST", body: { lien: $("payLink").value } });
+        showPayLink(data);
+        $("payForm").reset();
+        showMessage(
+          $("payDone"),
+          "Lien enregistré : les prochains e-mails d'acceptation contiendront ce lien. Cliquez dessus pour vérifier qu'il ouvre bien le choix de la formule."
+        );
+      } catch (error) {
+        showError($("payError"), error);
+      }
+    });
+  });
+
   /* ---------- Mon mot de passe ---------- */
   $("accountBtn").addEventListener("click", () => {
     $("accountForm").reset();

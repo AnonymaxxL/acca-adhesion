@@ -187,7 +187,8 @@ function stepsBlock(rawSteps) {
   return { text: `Comment régler votre cotisation sur HelloAsso :\n\n${text}`, html };
 }
 
-export function acceptanceEmail(demande, env) {
+// lien : le lien de paiement HelloAsso de la saison (voir reglages.js).
+export function acceptanceEmail(demande, env, lien = env.HELLOASSO_URL) {
   return {
     subject: "ACCA — Votre demande d’adhésion est acceptée",
     tag: "acceptation",
@@ -198,7 +199,7 @@ export function acceptanceEmail(demande, env) {
         "Pour finaliser votre adhésion, il vous reste à régler votre cotisation sur HelloAsso, la plateforme de paiement de l’association. Voici comment faire, en quelques minutes :",
       ],
       block: stepsBlock(PAYMENT_STEPS),
-      cta: { label: "Régler ma cotisation", url: env.HELLOASSO_URL },
+      cta: { label: "Régler ma cotisation", url: lien },
       after: ["Dès que votre cotisation sera reçue, vous recevrez votre carte de membre numérique."],
     }),
   };

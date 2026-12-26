@@ -190,6 +190,12 @@
 .narrow-dialog { width: min(480px, calc(100vw - 24px)); }
 .narrow-dialog .field { margin-top: 14px; }
 
+/* Lien de paiement HelloAsso */
+.pay-current { margin: 14px 0 4px; padding: 12px 14px; border-radius: var(--radius); background: var(--blue-soft); }
+.pay-label { margin: 0 0 4px; color: var(--muted); font-size: .85rem; }
+.pay-current a { color: var(--blue); font-weight: 700; overflow-wrap: anywhere; }
+.pay-info { margin: 6px 0 0; color: var(--muted); font-size: .85rem; }
+
 @media (max-width: 639px) {
   .admin-session { flex-wrap: wrap; }
   .link-copy { flex-direction: column; }

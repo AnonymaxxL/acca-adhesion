@@ -11,6 +11,7 @@ import {
   sentMarker,
 } from "./emails.js";
 import { fail, json, readJson, sha256Hex } from "./http.js";
+import { helloassoUrl } from "./reglages.js";
 import { MIN_FILL_MS, cleanText, validateApplication } from "./validation.js";
 
 export const STATUTS = ["En attente", "Accepté", "Refusé"];
@@ -199,11 +200,13 @@ export async function notifyDecision(env, id) {
 
   let message;
   if (statut === "Accepté") {
-    if (!env.HELLOASSO_URL) {
+    // Lien de la saison : celui de l'espace admin (« Lien de paiement »), sinon wrangler.toml.
+    const lien = await helloassoUrl(env);
+    if (!lien) {
       await setColumn(env, id, "decision_notifiee", "Accepté — En attente : lien HelloAsso non configuré");
       return;
     }
-    message = acceptanceEmail(demande, env);
+    message = acceptanceEmail(demande, env, lien);
   } else {
     if (!demande.motif_refus) {
       await setColumn(env, id, "decision_notifiee", "Refusé — En attente : motif à renseigner");

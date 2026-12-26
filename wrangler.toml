@@ -34,7 +34,8 @@ enabled = true
 ACCA_EMAIL = "contact.acca01@gmail.com"
 MAIL_FROM_NAME = "Association Congolaise de la Côte d’Azur (ACCA)"
 MAIL_SIGNATURE = "Le secrétariat de l'ACCA"
-# Campagne d'adhésion HelloAsso de la saison en cours, à changer à chaque nouvelle saison.
+# Lien de paiement HelloAsso de départ. Chaque saison, le lien se change dans l'espace admin
+# (« Lien de paiement ») : celui enregistré là-bas passe avant celui-ci.
 # « /widget » à la fin : le lien ouvre directement le choix de la formule (5 €/mois ou 60 €/an).
 HELLOASSO_URL = "https://www.helloasso.com/associations/association-congolaise-de-la-cote-d-azur/adhesions/rejoignez-nous-pour-la-saison-2026-2027/widget"
 STATUTES_URL = "/statuts.pdf"

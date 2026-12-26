@@ -15,6 +15,7 @@ import {
   setPasswordWithLink,
 } from "./equipe.js";
 import { fail, isSameOrigin, json, readJson } from "./http.js";
+import { getHelloassoSetting, saveHelloassoSetting } from "./reglages.js";
 import { brevoAlert, checkBrevo } from "./sante.js";
 import { parisToday } from "./validation.js";
 
@@ -64,6 +65,9 @@ export async function handleAdmin(request, env, url) {
     return json({ ok: true, resultat, alerteEmail: await brevoAlert(env) });
   }
   if (path === "/compte/mot-de-passe" && method === "POST") return changePassword(request, env, admin);
+
+  if (path === "/reglages/helloasso" && method === "GET") return getHelloassoSetting(env);
+  if (path === "/reglages/helloasso" && method === "POST") return saveHelloassoSetting(request, env, admin);
 
   if (path === "/equipe" && method === "GET") return listTeam(env, admin);
   if (path === "/equipe" && method === "POST") return addMember(request, env, admin);
