@@ -93,6 +93,20 @@ Si un e-mail arrive dans les indésirables, clique sur « Non spam » et ajoute 
 - **Mon mot de passe** : chacun change son propre mot de passe. Les autres appareils connectés sont alors déconnectés.
 - **Mot de passe oublié ?** (sur l'écran de connexion) : un lien valable 1 heure est envoyé par e-mail. Il ne sert qu'une fois.
 
+### La carte de membre
+
+1. Quand une demande est acceptée, le candidat reçoit le lien HelloAsso pour payer sa cotisation.
+2. Quand HelloAsso prévient que le paiement est reçu, l'admin clique sur **« Envoyer la carte »** (dans la liste, sous « Accepté ») ou sur **« Cotisation reçue : envoyer la carte »** (dans la fiche). Il confirme que la cotisation est réglée.
+3. Le membre reçoit un e-mail avec sa carte numérique : son nom, son **numéro de membre** (ACCA-0001, ACCA-0002…) et sa date d'adhésion, plus un bouton « Afficher ma carte ».
+4. La page de la carte affiche un **QR code**. Scanné avec n'importe quel téléphone, il ouvre cette même page sur le site de l'ACCA, qui indique en direct **« Membre de l'ACCA »** ou **« Carte non valide »**. Une capture d'écran trafiquée ne trompe donc personne. La carte peut aussi être imprimée au format carte bancaire, ou enregistrée en PDF.
+
+La carte n'a pas de date de fin : elle reste valable tant que la personne est membre.
+
+- **Radiation** (par exemple 6 mois de cotisation impayée, article 6 des statuts) : dans la fiche, **« Désactiver la carte »**. La carte affiche alors « Carte non valide ». « Réactiver la carte » la rend de nouveau valable.
+- **Membre qui a perdu son e-mail** : « Renvoyer la carte » (même numéro, même lien), ou « Copier le lien de la carte » pour l'envoyer par WhatsApp.
+- Une demande remise en attente rend aussi la carte non valide. Une demande supprimée supprime sa carte. Un numéro de membre n'est jamais réutilisé.
+- L'export Excel indique pour chacun le numéro de membre, la date de cotisation et l'état de la carte.
+
 Les mots de passe font au moins 10 caractères. Après 5 essais ratés, la connexion est bloquée 15 minutes pour ce compte.
 
 ## 5. Entretien automatique
@@ -129,6 +143,7 @@ Ensuite, clique sur **« Vérifier maintenant »** dans le bandeau : il dispara�
 | `/mentions-legales` | Les mentions légales |
 | `/statuts.pdf` | Les statuts de l'ACCA |
 | `/admin/` | L'espace admin |
+| `/carte/<lien personnel>` | La carte de membre d'un adhérent (lien envoyé par e-mail, aussi dans le QR code) |
 
 ## Réglages
 

@@ -176,6 +176,12 @@
   font-size: .9rem;
 }
 
+/* Carte de membre dans la liste et dans la fiche */
+.detail-actions a.btn { text-decoration: none; }
+.btn-mini { display: block; min-height: 34px; margin-top: 6px; padding: 4px 12px; font-size: .85rem; }
+.list .card-line { color: var(--ok); font-weight: 700; }
+.list .card-off { color: var(--muted); text-decoration: line-through; }
+
 .mail-alert { justify-content: space-between; align-items: center; }
 .mail-alert p + p { margin-top: 6px; }
 .mail-alert-help { font-weight: 400; font-size: .9rem; }

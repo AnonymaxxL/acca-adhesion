@@ -1,5 +1,6 @@
 // Export du registre en CSV, lisible directement par Excel (séparateur « ; », UTF-8 avec BOM).
 
+import { cardCode } from "./cartes.js";
 import { parisDateTime } from "./http.js";
 
 const COLUMNS = [
@@ -30,6 +31,10 @@ const COLUMNS = [
   ["Décision notifiée", (d) => d.decision_notifiee],
   ["Décidée le", (d) => dateCell(d.decide_le)],
   ["Décidée par", (d) => d.decide_par],
+  ["N° de membre", (d) => (d.carte_numero ? cardCode(d.carte_numero) : "")],
+  ["Cotisation reçue le", (d) => dateCell(d.carte_cotisation_le)],
+  ["Carte envoyée", (d) => d.carte_envoi],
+  ["Carte", (d) => (d.carte_numero ? (d.carte_active ? "Active" : "Désactivée") : "")],
 ];
 
 function yesNo(value) {

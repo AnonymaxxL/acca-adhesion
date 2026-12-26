@@ -285,9 +285,23 @@
         by.textContent = "par " + d.decide_par;
         status.append(by);
       }
+      if (d.carte_numero) {
+        const card = document.createElement("span");
+        card.className = "sub card-line" + (d.carte_active ? "" : " card-off");
+        card.textContent = "Carte " + cardCode(d.carte_numero) + (d.carte_active ? "" : " · désactivée");
+        status.append(card);
+      } else if (d.statut === "Accepté") {
+        const send = document.createElement("button");
+        send.type = "button";
+        send.className = "btn btn-secondary btn-mini";
+        send.dataset.cardFor = d.id;
+        send.textContent = "Envoyer la carte";
+        send.title = "À faire une fois la cotisation reçue sur HelloAsso";
+        status.append(send);
+      }
 
       const mails = document.createElement("td");
-      const failed = [d.mail_confirmation, d.decision_notifiee].some((m) => /Échec|En attente :/.test(m));
+      const failed = [d.mail_confirmation, d.decision_notifiee, d.carte_envoi].some((m) => /Échec|En attente :/.test(m));
       mails.className = failed ? "mail-warn" : "mail-ok";
       mails.textContent = failed ? "⚠ À vérifier" : "✓";
 
@@ -310,9 +324,67 @@
   });
 
   $("rows").addEventListener("click", (e) => {
+    const send = e.target.closest("[data-card-for]");
+    if (send) {
+      sendCardFromList(Number(send.dataset.cardFor));
+      return;
+    }
     const button = e.target.closest("[data-id]");
     if (button) openDetail(Number(button.dataset.id));
   });
+
+  /* ---------- Carte de membre ---------- */
+  function cardCode(numero) {
+    return "ACCA-" + String(numero).padStart(4, "0");
+  }
+
+  function confirmCard(d) {
+    return confirm(
+      "Confirmez-vous que " + d.prenom + " " + d.nom + " a réglé sa cotisation ?\n" +
+        "Sa carte de membre numérique va lui être envoyée par e-mail."
+    );
+  }
+
+  // Message après l'envoi : la carte est créée même si l'e-mail n'est pas parti.
+  function cardResult(demande) {
+    const c = demande.carte;
+    const name = demande.prenom + " " + demande.nom;
+    return /^Échec/.test(c.envoi)
+      ? "Carte " + c.code + " créée, mais l'e-mail n'est pas parti. Ouvrez la demande de " + name + " pour la renvoyer ou copier son lien."
+      : "Carte " + c.code + " envoyée à " + name + ".";
+  }
+
+  function sendCardFromList(id) {
+    const d = state.demandes.find((x) => x.id === id);
+    if (!d || !confirmCard(d)) return;
+    showError($("listError"), null);
+    showMessage($("listInfo"), "");
+    busy($("rows"), async () => {
+      try {
+        const { demande } = await api("/demandes/" + id + "/carte", { method: "POST" });
+        showMessage($("listInfo"), cardResult(demande));
+        await loadList();
+      } catch (error) {
+        showError($("listError"), error);
+      }
+    });
+  }
+
+  function cardState(d) {
+    const c = d.carte;
+    if (!c.active) return "Désactivée le " + formatDateTime(c.desactivee_le) + " : la carte affiche « Carte non valide ».";
+    if (d.statut !== "Accepté") return "Non valide tant que la demande n'est pas acceptée.";
+    return "Active";
+  }
+
+  async function copyCardLink(button, link) {
+    try {
+      await navigator.clipboard.writeText(link);
+      button.textContent = "Lien copié ✓";
+    } catch {
+      window.prompt("Copiez le lien de la carte :", link);
+    }
+  }
 
   /* ---------- Détail d'une demande ---------- */
   async function openDetail(id) {
@@ -379,6 +451,22 @@
         ],
       },
     ];
+    if (d.carte) {
+      groups.push({
+        title: "Carte de membre",
+        rows: [
+          ["N° de membre", d.carte.code],
+          ["Cotisation reçue le", formatDateTime(d.carte.cotisation_le) + " (confirmée par " + d.carte.confirmee_par + ")"],
+          ["E-mail de la carte", d.carte.envoi],
+          ["État", cardState(d)],
+        ],
+      });
+    } else if (d.statut === "Accepté") {
+      groups.push({
+        title: "Carte de membre",
+        rows: [["Cotisation", "Pas encore confirmée. Dès que le paiement HelloAsso est reçu, cliquez sur « Cotisation reçue : envoyer la carte »."]],
+      });
+    }
 
     const body = $("detailBody");
     body.replaceChildren();
@@ -428,13 +516,38 @@
         })
       );
     } else {
+      const c = d.carte;
+      if (d.statut === "Accepté" && !c) {
+        box.append(
+          actionButton("Cotisation reçue : envoyer la carte", "btn btn-primary", () => {
+            if (confirmCard(d)) act("/carte");
+          })
+        );
+      }
+      if (c) {
+        if (c.active && d.statut === "Accepté") {
+          box.append(actionButton("Renvoyer la carte", "btn btn-secondary", () => act("/carte/renvoyer")));
+        }
+        const view = document.createElement("a");
+        view.className = "btn btn-secondary";
+        view.href = c.lien;
+        view.target = "_blank";
+        view.rel = "noopener";
+        view.textContent = "Voir la carte";
+        const copy = actionButton("Copier le lien de la carte", "link-btn", () => copyCardLink(copy, c.lien));
+        box.append(view, copy);
+      }
       box.append(
         actionButton("Remettre en attente", "btn btn-secondary", () => {
-          if (confirm("Remettre la demande de " + name + " en attente ?\nAucun e-mail n'est envoyé.")) {
+          const warning = c ? "\nSa carte de membre ne sera plus valide tant que la demande ne sera pas de nouveau acceptée." : "";
+          if (confirm("Remettre la demande de " + name + " en attente ?\nAucun e-mail n'est envoyé." + warning)) {
             act("/decision", { statut: "En attente" });
           }
         })
       );
+      if (c && !c.active) {
+        box.append(actionButton("Réactiver la carte", "btn btn-secondary", () => act("/carte/etat", { active: true })));
+      }
       if (!decisionSentForCurrent(d)) {
         box.append(
           actionButton("Renvoyer l'e-mail de décision", "btn btn-primary", () =>
@@ -454,10 +567,26 @@
 
     const spacer = document.createElement("span");
     spacer.className = "spacer";
+    box.append(spacer);
+    if (d.carte && d.carte.active) {
+      box.append(
+        actionButton("Désactiver la carte", "link-btn link-danger", () => {
+          if (
+            confirm(
+              "Désactiver la carte de membre de " + name + " ?\n" +
+                "À faire en cas de radiation (par exemple 6 mois de cotisation impayée). " +
+                "La carte affichera « Carte non valide ». Vous pourrez la réactiver."
+            )
+          ) {
+            act("/carte/etat", { active: false });
+          }
+        })
+      );
+    }
     box.append(
-      spacer,
       actionButton("Supprimer la demande", "link-btn link-danger", async () => {
-        if (!confirm("Supprimer définitivement la demande de " + name + " ?\nCette action est irréversible.")) return;
+        const card = d.carte ? "\nSa carte de membre " + d.carte.code + " sera aussi supprimée." : "";
+        if (!confirm("Supprimer définitivement la demande de " + name + " ?\nCette action est irréversible." + card)) return;
         try {
           await api("/demandes/" + d.id, { method: "DELETE" });
           $("detail").close();

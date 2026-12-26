@@ -13,13 +13,15 @@ export function isTestMode(env) {
 }
 
 // Construit la version texte et la version HTML d'un e-mail.
-// paragraphs : textes simples ; cta : bouton facultatif { label, url }.
-export function renderEmail(env, { greeting, paragraphs, cta, after = [] }) {
+// paragraphs : textes simples ; block : encadré facultatif { text, html } (HTML déjà échappé) ;
+// cta : bouton facultatif { label, url }.
+export function renderEmail(env, { greeting, paragraphs, block, cta, after = [] }) {
   const signature = ["Cordialement,", env.MAIL_SIGNATURE, ASSOCIATION, env.ACCA_EMAIL].filter(Boolean);
 
   const text = [
     greeting,
     ...paragraphs,
+    ...(block ? [block.text] : []),
     ...(cta ? [`${cta.label} :\n${cta.url}`] : []),
     ...after,
     signature.join("\n"),
@@ -44,6 +46,7 @@ export function renderEmail(env, { greeting, paragraphs, cta, after = [] }) {
         <td style="padding:24px 28px;">
           ${paragraph(greeting, "margin:0 0 16px;font-size:16px;font-weight:bold;color:#17323a;")}
           ${paragraphs.map((value) => paragraph(value, body)).join("\n          ")}
+          ${block ? block.html : ""}
           ${
             cta
               ? `<p style="margin:6px 0 22px;"><a href="${escapeHtml(cta.url)}" style="display:inline-block;padding:12px 22px;background-color:#176b70;color:#ffffff;text-decoration:none;font-size:15px;font-weight:bold;border-radius:10px;">${escapeHtml(cta.label)}</a></p>`
@@ -106,6 +109,51 @@ export function acceptanceEmail(demande, env) {
         "Pour finaliser votre adhésion, il vous reste à régler votre cotisation sur HelloAsso :",
       ],
       cta: { label: "Régler ma cotisation", url: env.HELLOASSO_URL },
+      after: ["Dès que votre cotisation sera reçue, vous recevrez votre carte de membre numérique."],
+    }),
+  };
+}
+
+// Nom tel qu'il apparaît sur la carte : « Aïcha TESTEUSE ».
+export function memberName(demande) {
+  return `${demande.prenom} ${String(demande.nom).toLocaleUpperCase("fr-FR")}`;
+}
+
+// carte : { code: "ACCA-0001", lien, depuis: "26/12/2026" }
+export function cardEmail(demande, carte, env) {
+  const name = memberName(demande);
+  const label = (value) =>
+    `<span style="display:block;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#cfe3e1;">${value}</span>`;
+  const value = (text, size) =>
+    `<span style="display:block;margin:2px 0 12px;font-size:${size}px;font-weight:bold;color:#ffffff;">${escapeHtml(text)}</span>`;
+  const html = `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:4px 0 22px;max-width:420px;background-color:#176b70;border-radius:14px;border-bottom:5px solid #d3ad58;">
+            <tr>
+              <td style="padding:18px 22px 6px;">
+                <span style="display:block;font-size:13px;font-weight:bold;letter-spacing:0.12em;color:#d3ad58;">A.C.C.A · CARTE DE MEMBRE</span>
+                <span style="display:block;margin-bottom:14px;font-size:12px;color:#cfe3e1;">Association Congolaise de la Côte d’Azur</span>
+                ${label("Membre")}${value(name, 20)}
+                ${label("N° de membre")}${value(carte.code, 16)}
+                ${label("Membre depuis le")}${value(carte.depuis, 16)}
+              </td>
+            </tr>
+          </table>`;
+  const text = `Carte de membre n° ${carte.code}\n${name}\nMembre depuis le ${carte.depuis}`;
+
+  return {
+    subject: "ACCA — Votre carte de membre",
+    tag: "carte",
+    ...renderEmail(env, {
+      greeting: `Bonjour ${demande.prenom},`,
+      paragraphs: [
+        "Nous avons bien reçu votre cotisation : vous êtes désormais membre de l’Association Congolaise de la Côte d’Azur. Bienvenue !",
+        "Voici votre carte de membre numérique :",
+      ],
+      block: { text, html },
+      cta: { label: "Afficher ma carte", url: carte.lien },
+      after: [
+        "Sur la page de votre carte, un QR code permet de vérifier que vous êtes membre, par exemple lors des activités de l’association. Vous pouvez aussi l’imprimer ou l’enregistrer en PDF.",
+        "Gardez cet e-mail : le lien ouvre votre carte à tout moment. Il vous est personnel.",
+      ],
     }),
   };
 }

@@ -74,6 +74,11 @@ export function parisDateTime(date = new Date()) {
   return date.toLocaleString("fr-FR", { timeZone: "Europe/Paris" });
 }
 
+// Date seule, heure de Paris : « 26/12/2026 ».
+export function parisDate(date = new Date()) {
+  return date.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
+}
+
 export async function sha256Hex(text) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
