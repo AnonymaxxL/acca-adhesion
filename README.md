@@ -154,7 +154,7 @@ Tout se règle dans `wrangler.toml`, rubrique `[vars]`. Après une modification,
 | `ACCA_EMAIL` | L'adresse unique de l'association (voir plus haut). Elle doit être validée comme expéditeur dans Brevo |
 | `MAIL_FROM_NAME` | Nom affiché comme expéditeur des e-mails |
 | `MAIL_SIGNATURE` | Signature des e-mails (« Le secrétariat de l'ACCA ») |
-| `HELLOASSO_URL` | Lien de paiement envoyé quand une demande est acceptée |
+| `HELLOASSO_URL` | Lien de paiement envoyé quand une demande est acceptée. **À changer à chaque nouvelle saison** (la campagne HelloAsso change d'adresse). Garde `/widget` à la fin : le lien ouvre alors directement le choix de la formule |
 | `STATUTES_URL`, `PRIVACY_NOTICE_URL` | Liens des statuts et de la politique de confidentialité. Si l'un des deux est vide, le formulaire reste fermé |
 
 La clé Brevo n'est **jamais** dans `wrangler.toml` : elle est dans `.dev.vars` sur ton PC, et dans les secrets Cloudflare en ligne.
