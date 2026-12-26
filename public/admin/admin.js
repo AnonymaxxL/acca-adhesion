@@ -1,12 +1,13 @@
 /* ==========================================================
    ACCA – Espace administration
-   Remplace le Google Sheets : liste, décisions, export.
+   Remplace le Google Sheets : liste, décisions, export, équipe.
    ========================================================== */
 (() => {
   "use strict";
 
   const $ = (id) => document.getElementById(id);
-  const state = { demandes: [], filtre: "En attente", recherche: "", courante: null };
+  const VIEWS = ["loading", "loginView", "forgotView", "linkView", "appView"];
+  const state = { moi: null, demandes: [], filtre: "En attente", recherche: "", courante: null, jeton: "" };
 
   /* ---------- Appels au serveur ---------- */
   async function api(path, { method = "GET", body } = {}) {
@@ -22,7 +23,7 @@
       throw new Error("Connexion impossible. Vérifiez votre connexion internet.");
     }
     const data = await response.json().catch(() => null);
-    if (response.status === 401 && path !== "/connexion") {
+    if (response.status === 401 && path !== "/connexion" && path !== "/moi") {
       showLogin();
       throw new Error("Votre session a expiré. Reconnectez-vous.");
     }
@@ -32,9 +33,29 @@
     return data;
   }
 
+  function showMessage(box, message) {
+    box.textContent = message || "";
+    box.hidden = !message;
+  }
+
   function showError(box, error) {
-    box.textContent = error ? error.message || String(error) : "";
-    box.hidden = !error;
+    showMessage(box, error ? error.message || String(error) : "");
+  }
+
+  // Désactive les boutons d'un formulaire pendant un envoi.
+  async function busy(container, task) {
+    const buttons = container.querySelectorAll("button");
+    buttons.forEach((b) => (b.disabled = true));
+    try {
+      return await task();
+    } finally {
+      buttons.forEach((b) => (b.disabled = false));
+    }
+  }
+
+  function showView(name) {
+    VIEWS.forEach((view) => ($(view).hidden = view !== name));
+    $("session").hidden = name !== "appView";
   }
 
   /* ---------- Outils d'affichage ---------- */
@@ -70,47 +91,50 @@
   }
 
   function decisionSentForCurrent(d) {
-    const prefix = d.statut + " — ";
-    return d.decision_notifiee.startsWith(prefix) && markerSent(d.decision_notifiee);
+    return d.decision_notifiee.startsWith(d.statut + " — ") && markerSent(d.decision_notifiee);
+  }
+
+  function actionButton(label, className, handler) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = className;
+    button.textContent = label;
+    button.addEventListener("click", handler);
+    return button;
   }
 
   /* ---------- Connexion ---------- */
-  function showLogin() {
-    $("loading").hidden = true;
-    $("appView").hidden = true;
-    $("session").hidden = true;
-    $("loginView").hidden = false;
-    if ($("detail").open) $("detail").close();
-    $("loginEmail").focus();
+  function showLogin(info) {
+    document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
+    showView("loginView");
+    showMessage($("loginInfo"), info);
+    $(($("loginEmail").value ? "loginPassword" : "loginEmail")).focus();
   }
 
   function showApp(me) {
-    $("loading").hidden = true;
-    $("loginView").hidden = true;
-    $("appView").hidden = false;
-    $("session").hidden = false;
+    state.moi = me;
+    showView("appView");
     $("adminName").textContent = me.nom;
     $("testBanner").hidden = !me.modeTest;
     loadList();
   }
 
-  $("loginForm").addEventListener("submit", async (e) => {
+  $("loginForm").addEventListener("submit", (e) => {
     e.preventDefault();
-    const button = $("loginBtn");
-    button.disabled = true;
     showError($("loginError"), null);
-    try {
-      await api("/connexion", {
-        method: "POST",
-        body: { email: $("loginEmail").value, motDePasse: $("loginPassword").value },
-      });
-      $("loginPassword").value = "";
-      showApp(await api("/moi"));
-    } catch (error) {
-      showError($("loginError"), error);
-    } finally {
-      button.disabled = false;
-    }
+    busy($("loginForm"), async () => {
+      try {
+        await api("/connexion", {
+          method: "POST",
+          body: { email: $("loginEmail").value, motDePasse: $("loginPassword").value },
+        });
+        $("loginPassword").value = "";
+        showMessage($("loginInfo"), "");
+        showApp(await api("/moi"));
+      } catch (error) {
+        showError($("loginError"), error);
+      }
+    });
   });
 
   $("logoutBtn").addEventListener("click", async () => {
@@ -119,6 +143,69 @@
     } finally {
       showLogin();
     }
+  });
+
+  document.querySelectorAll("[data-view]").forEach((button) =>
+    button.addEventListener("click", () => {
+      const view = button.dataset.view;
+      if (view === "forgotView") {
+        $("forgotEmail").value = $("loginEmail").value;
+        showMessage($("forgotDone"), "");
+        showError($("forgotError"), null);
+        showView("forgotView");
+        $("forgotEmail").focus();
+      } else {
+        showLogin();
+      }
+    })
+  );
+
+  /* ---------- Mot de passe oublié ---------- */
+  $("forgotForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    showError($("forgotError"), null);
+    showMessage($("forgotDone"), "");
+    busy($("forgotForm"), async () => {
+      try {
+        const result = await api("/mot-de-passe-oublie", {
+          method: "POST",
+          body: { email: $("forgotEmail").value },
+        });
+        showMessage($("forgotDone"), result.message + " Pensez à regarder dans les courriers indésirables.");
+      } catch (error) {
+        showError($("forgotError"), error);
+      }
+    });
+  });
+
+  /* ---------- Choix du mot de passe depuis un lien ---------- */
+  $("linkForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    showError($("linkError"), null);
+    const password = $("linkPassword").value;
+    if (password.length < 10) {
+      showError($("linkError"), new Error("Le mot de passe doit faire au moins 10 caractères."));
+      return;
+    }
+    if (password !== $("linkConfirm").value) {
+      showError($("linkError"), new Error("Les deux mots de passe ne sont pas identiques."));
+      return;
+    }
+    busy($("linkForm"), async () => {
+      try {
+        const result = await api("/definir-mot-de-passe", {
+          method: "POST",
+          body: { jeton: state.jeton, motDePasse: password },
+        });
+        state.jeton = "";
+        $("linkPassword").value = "";
+        $("linkConfirm").value = "";
+        $("loginEmail").value = result.email;
+        showLogin("Mot de passe enregistré. Vous pouvez maintenant vous connecter.");
+      } catch (error) {
+        showError($("linkError"), error);
+      }
+    });
   });
 
   /* ---------- Liste ---------- */
@@ -206,7 +293,7 @@
     if (button) openDetail(Number(button.dataset.id));
   });
 
-  /* ---------- Détail ---------- */
+  /* ---------- Détail d'une demande ---------- */
   async function openDetail(id) {
     showError($("listError"), null);
     try {
@@ -277,10 +364,10 @@
     groups.forEach((g) => {
       const group = document.createElement("section");
       group.className = "recap-group";
-      const h3 = document.createElement("h3");
-      h3.textContent = g.title;
       const head = document.createElement("div");
       head.className = "recap-head";
+      const h3 = document.createElement("h3");
+      h3.textContent = g.title;
       head.append(h3);
       const dl = document.createElement("dl");
       g.rows.forEach(([label, value]) => {
@@ -299,15 +386,6 @@
     });
 
     renderActions(d);
-  }
-
-  function actionButton(label, className, handler) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = className;
-    button.textContent = label;
-    button.addEventListener("click", handler);
-    return button;
   }
 
   function renderActions(d) {
@@ -370,20 +448,18 @@
     );
   }
 
-  async function act(action, body) {
-    const d = state.courante;
-    const buttons = document.querySelectorAll("#detail button");
-    buttons.forEach((b) => (b.disabled = true));
+  function act(action, body) {
     showError($("detailError"), null);
-    try {
-      state.courante = (await api("/demandes/" + d.id + action, { method: "POST", body })).demande;
-      renderDetail();
-      loadList();
-    } catch (error) {
-      showError($("detailError"), error);
-    } finally {
-      buttons.forEach((b) => (b.disabled = false));
-    }
+    return busy($("detail"), async () => {
+      try {
+        const id = state.courante.id;
+        state.courante = (await api("/demandes/" + id + action, { method: "POST", body })).demande;
+        renderDetail();
+        loadList();
+      } catch (error) {
+        showError($("detailError"), error);
+      }
+    });
   }
 
   $("confirmRefuse").addEventListener("click", () => {
@@ -400,8 +476,170 @@
     $("refuseBox").hidden = true;
   });
 
-  $("closeDetail").addEventListener("click", () => $("detail").close());
+  /* ---------- Équipe ---------- */
+  function showLink(result, name) {
+    let text;
+    if (result.envoye && result.modeTest) {
+      text = "Mode test : l'e-mail pour " + name + " s'affiche dans le terminal. Vous pouvez aussi lui transmettre ce lien :";
+    } else if (result.envoye) {
+      text = "E-mail envoyé à " + name + ". S'il ne le reçoit pas, transmettez-lui ce lien vous-même (WhatsApp, SMS…) :";
+    } else {
+      text = "L'e-mail n'a pas pu partir. Transmettez ce lien à " + name + " vous-même (WhatsApp, SMS…) :";
+    }
+    $("teamLinkText").textContent = text;
+    $("teamLink").value = result.lien;
+    $("copyLink").textContent = "Copier";
+    $("teamLinkBox").hidden = false;
+  }
+
+  async function loadTeam() {
+    showError($("teamError"), null);
+    try {
+      const { equipe, moi } = await api("/equipe");
+      const list = $("teamList");
+      list.replaceChildren();
+      equipe.forEach((member) => {
+        const li = document.createElement("li");
+        const who = document.createElement("div");
+        const name = document.createElement("strong");
+        name.textContent = member.nom + (member.id === moi ? " (vous)" : "");
+        const email = document.createElement("span");
+        email.className = "sub";
+        email.textContent = member.email + (member.actif ? "" : " · invitation en attente");
+        who.append(name, email);
+
+        const actions = document.createElement("div");
+        actions.className = "team-actions";
+        actions.append(
+          actionButton(member.actif ? "Nouveau mot de passe" : "Renvoyer l'invitation", "link-btn", () =>
+            busy($("teamDialog"), async () => {
+              showError($("teamError"), null);
+              try {
+                showLink(await api("/equipe/" + member.id + "/lien", { method: "POST" }), member.nom);
+              } catch (error) {
+                showError($("teamError"), error);
+              }
+            })
+          )
+        );
+        if (member.id !== moi) {
+          actions.append(
+            actionButton("Retirer", "link-btn link-danger", () => {
+              if (!confirm("Retirer l'accès de " + member.nom + " ?\nCette personne ne pourra plus se connecter.")) return;
+              busy($("teamDialog"), async () => {
+                try {
+                  await api("/equipe/" + member.id, { method: "DELETE" });
+                  loadTeam();
+                } catch (error) {
+                  showError($("teamError"), error);
+                }
+              });
+            })
+          );
+        }
+        li.append(who, actions);
+        list.append(li);
+      });
+    } catch (error) {
+      showError($("teamError"), error);
+    }
+  }
+
+  $("teamBtn").addEventListener("click", () => {
+    $("teamLinkBox").hidden = true;
+    $("teamDialog").showModal();
+    loadTeam();
+  });
+
+  $("teamForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    showError($("teamError"), null);
+    $("teamLinkBox").hidden = true;
+    const name = $("teamName").value.trim();
+    busy($("teamForm"), async () => {
+      try {
+        const result = await api("/equipe", {
+          method: "POST",
+          body: { nom: name, email: $("teamEmail").value },
+        });
+        $("teamName").value = "";
+        $("teamEmail").value = "";
+        showLink(result, name);
+        loadTeam();
+      } catch (error) {
+        showError($("teamError"), error);
+      }
+    });
+  });
+
+  $("copyLink").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText($("teamLink").value);
+      $("copyLink").textContent = "Copié ✓";
+    } catch {
+      $("teamLink").select();
+    }
+  });
+
+  /* ---------- Mon mot de passe ---------- */
+  $("accountBtn").addEventListener("click", () => {
+    $("accountForm").reset();
+    showError($("accountError"), null);
+    $("accountDone").hidden = true;
+    $("accountDialog").showModal();
+  });
+
+  $("accountForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    showError($("accountError"), null);
+    $("accountDone").hidden = true;
+    const next = $("newPassword").value;
+    if (next.length < 10) {
+      showError($("accountError"), new Error("Le nouveau mot de passe doit faire au moins 10 caractères."));
+      return;
+    }
+    if (next !== $("confirmPassword").value) {
+      showError($("accountError"), new Error("Les deux nouveaux mots de passe ne sont pas identiques."));
+      return;
+    }
+    busy($("accountForm"), async () => {
+      try {
+        await api("/compte/mot-de-passe", {
+          method: "POST",
+          body: { actuel: $("currentPassword").value, nouveau: next },
+        });
+        $("accountForm").reset();
+        $("accountDone").hidden = false;
+      } catch (error) {
+        showError($("accountError"), error);
+      }
+    });
+  });
+
+  /* ---------- Fenêtres ---------- */
+  document.querySelectorAll("dialog [data-close]").forEach((button) =>
+    button.addEventListener("click", () => button.closest("dialog").close())
+  );
 
   /* ---------- Démarrage ---------- */
-  api("/moi").then(showApp, () => showLogin());
+  // Lien reçu par e-mail : le jeton est gardé en mémoire et retiré de la barre d'adresse.
+  function openLinkFromAddress() {
+    const link = /^#jeton=([\w-]+)$/.exec(location.hash);
+    if (!link) return false;
+    state.jeton = link[1];
+    history.replaceState(null, "", location.pathname);
+    document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
+    $("linkForm").reset();
+    showError($("linkError"), null);
+    showView("linkView");
+    $("linkPassword").focus();
+    return true;
+  }
+
+  // Le lien peut aussi être collé dans un onglet où l'espace admin est déjà ouvert.
+  window.addEventListener("hashchange", openLinkFromAddress);
+
+  if (!openLinkFromAddress()) {
+    api("/moi").then(showApp, () => showLogin());
+  }
 })();

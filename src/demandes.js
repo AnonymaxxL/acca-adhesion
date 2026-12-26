@@ -153,7 +153,7 @@ export async function submitApplication(request, env, ctx) {
   await recordAttempt(env, ipKey);
 
   const id = inserted.id;
-  const demande = { prenom: data.prenom, nom: data.nom, email: data.email };
+  const demande = { prenom: data.prenom, nom: data.nom, email: data.email, ville: data.ville };
 
   // Accusé de réception : on attend le résultat pour l'afficher au candidat.
   let confirmationSent = false;
@@ -174,12 +174,12 @@ export async function submitApplication(request, env, ctx) {
 }
 
 async function notifySecretariat(env, id, demande, adminUrl) {
-  if (!env.SECRETARY_EMAIL) {
+  if (!env.ACCA_EMAIL) {
     await setColumn(env, id, "mail_secretariat", "Non configuré");
     return;
   }
   try {
-    const mode = await sendEmail(env, env.SECRETARY_EMAIL, secretariatEmail(demande, adminUrl));
+    const mode = await sendEmail(env, env.ACCA_EMAIL, secretariatEmail(demande, adminUrl, env));
     await setColumn(env, id, "mail_secretariat", sentMarker(mode));
   } catch (error) {
     console.error("Notification du secrétariat non envoyée", error);

@@ -1,59 +1,86 @@
 import assert from "node:assert/strict";
 import { pbkdf2Sync, randomBytes } from "node:crypto";
 import test from "node:test";
-import { hashPassword, verifyPassword } from "../src/auth.js";
+import { hashPassword, passwordProblem, verifyPassword } from "../src/auth.js";
 import { csvCell, toCsv } from "../src/csv.js";
 import {
   acceptanceEmail,
   confirmationEmail,
+  invitationEmail,
   isSent,
   refusalEmail,
+  renderEmail,
+  resetEmail,
+  secretariatEmail,
   sendEmail,
-  textToHtml,
 } from "../src/emails.js";
 
 const env = {
-  MAIL_FROM: "contact@exemple.fr",
+  ACCA_EMAIL: "contact.acca01@gmail.com",
   MAIL_FROM_NAME: "ACCA",
-  MAIL_SIGNATURE: "Roland Agbolan",
-  SECRETARY_EMAIL: "secretariat@exemple.fr",
+  MAIL_SIGNATURE: "Le secrétariat de l'ACCA",
   HELLOASSO_URL: "https://www.helloasso.com/associations/acca/adhesions/bulletin",
 };
 
-test("l'accusé de réception reprend le texte d'origine et la signature", () => {
+function quiet(fn) {
+  const original = console.log;
+  console.log = () => {};
+  return Promise.resolve(fn()).finally(() => (console.log = original));
+}
+
+test("l'accusé de réception reprend le texte d'origine, la signature et l'adresse unique", () => {
   const mail = confirmationEmail({ prenom: "Aïcha" }, env);
   assert.match(mail.subject, /Confirmation de réception/);
   assert.match(mail.text, /^Bonjour Aïcha,/);
   assert.match(mail.text, /72 heures/);
-  assert.match(mail.text, /Roland Agbolan\nAssociation Congolaise de la Côte d’Azur \(ACCA\)\nsecretariat@exemple\.fr$/);
+  assert.match(mail.text, /ajoutez l’adresse contact\.acca01@gmail\.com à vos contacts/);
+  assert.match(mail.text, /Le secrétariat de l'ACCA\nAssociation Congolaise de la Côte d’Azur \(ACCA\)\ncontact\.acca01@gmail\.com$/);
+  assert.match(mail.html, /^<!DOCTYPE html>/);
 });
 
-test("l'e-mail d'acceptation contient le lien HelloAsso", () => {
-  assert.ok(acceptanceEmail({ prenom: "A" }, env).text.includes(env.HELLOASSO_URL));
+test("l'e-mail d'acceptation a un bouton vers HelloAsso", () => {
+  const mail = acceptanceEmail({ prenom: "A" }, env);
+  assert.ok(mail.text.includes(env.HELLOASSO_URL));
+  assert.ok(mail.html.includes(`<a href="${env.HELLOASSO_URL}"`));
+  assert.match(mail.html, /Régler ma cotisation/);
 });
 
 test("l'e-mail de refus contient le motif", () => {
   assert.match(refusalEmail({ prenom: "A", motif_refus: "Dossier incomplet" }, env).text, /Motif : Dossier incomplet/);
 });
 
-test("la version HTML neutralise le texte saisi et rend les liens cliquables", () => {
-  const html = textToHtml("Bonjour <script>alert(1)</script>\nhttps://exemple.fr/a?b=1&c=2");
+test("le secrétariat reçoit le nom, l'e-mail, la ville et le lien de l'espace admin", () => {
+  const mail = secretariatEmail({ prenom: "A", nom: "B", email: "a@b.fr", ville: "Nice" }, "https://site/admin/", env);
+  assert.match(mail.subject, /A B/);
+  assert.match(mail.text, /Ville : Nice/);
+  assert.match(mail.text, /https:\/\/site\/admin\//);
+});
+
+test("les e-mails d'invitation et de mot de passe contiennent le lien", () => {
+  const lien = "https://site/admin/#jeton=abc";
+  assert.ok(invitationEmail({ nom: "N", invitePar: "P", lien }, env).text.includes(lien));
+  assert.ok(resetEmail({ nom: "N", lien }, env).html.includes(`href="${lien}"`));
+});
+
+test("la version HTML neutralise le texte saisi par le candidat", () => {
+  const { html } = renderEmail(env, {
+    greeting: "Bonjour <script>alert(1)</script>,",
+    paragraphs: ["Motif : <b>gras</b> & co"],
+    cta: { label: "Lien", url: "https://exemple.fr/a?b=1&c=2" },
+  });
   assert.ok(!html.includes("<script>"));
   assert.ok(html.includes("&lt;script&gt;"));
-  assert.ok(html.includes('<a href="https://exemple.fr/a?b=1&amp;c=2">'));
+  assert.ok(html.includes("&lt;b&gt;gras&lt;/b&gt; &amp; co"));
+  assert.ok(html.includes('href="https://exemple.fr/a?b=1&amp;c=2"'));
 });
 
 test("sans clé Brevo, rien ne part (mode test)", async () => {
-  const original = console.log;
-  console.log = () => {};
-  try {
-    assert.equal(await sendEmail(env, "x@exemple.fr", confirmationEmail({ prenom: "A" }, env)), "test");
-  } finally {
-    console.log = original;
-  }
+  await quiet(async () =>
+    assert.equal(await sendEmail(env, "x@exemple.fr", confirmationEmail({ prenom: "A" }, env)), "test")
+  );
 });
 
-test("avec une clé, l'e-mail part par l'API Brevo avec la bonne adresse d'envoi", async () => {
+test("avec une clé, l'e-mail part par l'API Brevo depuis l'adresse unique, réponses comprises", async () => {
   const original = globalThis.fetch;
   let call;
   globalThis.fetch = async (url, init) => {
@@ -66,9 +93,10 @@ test("avec une clé, l'e-mail part par l'API Brevo avec la bonne adresse d'envoi
     assert.equal(call.url, "https://api.brevo.com/v3/smtp/email");
     assert.equal(call.init.headers["api-key"], "cle");
     const body = JSON.parse(call.init.body);
-    assert.deepEqual(body.sender, { name: "ACCA", email: "contact@exemple.fr" });
-    assert.deepEqual(body.replyTo, { email: "secretariat@exemple.fr" });
+    assert.deepEqual(body.sender, { name: "ACCA", email: "contact.acca01@gmail.com" });
+    assert.deepEqual(body.replyTo, { email: "contact.acca01@gmail.com" });
     assert.ok(body.textContent && body.htmlContent);
+    assert.deepEqual(body.tags, ["acca-confirmation"]);
   } finally {
     globalThis.fetch = original;
   }
@@ -115,7 +143,13 @@ test("un mot de passe créé par scripts/creer-admin.mjs se vérifie sur le serv
   assert.equal(await verifyPassword("motdepasse-du-script", stored), true);
 });
 
-test("un format de mot de passe inconnu est refusé", async () => {
+test("un compte invité (mot de passe vide) ne peut pas se connecter", async () => {
+  assert.equal(await verifyPassword("", ""), false);
   assert.equal(await verifyPassword("x", "texte-en-clair"), false);
   assert.equal(await verifyPassword("x", "pbkdf2$999999999$AA==$AA=="), false);
+});
+
+test("un mot de passe trop court est refusé", () => {
+  assert.match(passwordProblem("court"), /10 caractères/);
+  assert.equal(passwordProblem("assez-long-1"), "");
 });

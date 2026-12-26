@@ -36,13 +36,23 @@ CREATE TABLE demandes (
 CREATE UNIQUE INDEX demandes_email_active ON demandes (email) WHERE statut <> 'Refusé';
 CREATE INDEX demandes_cree_le ON demandes (cree_le);
 
--- Comptes de l'espace admin (président, secrétaire).
+-- Comptes de l'espace admin (membres du Comité de coordination).
+-- mot_de_passe vide : compte invité qui n'a pas encore choisi son mot de passe.
 CREATE TABLE admins (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   email TEXT NOT NULL UNIQUE,
   nom TEXT NOT NULL,
-  mot_de_passe TEXT NOT NULL,
+  mot_de_passe TEXT NOT NULL DEFAULT '',
   cree_le TEXT NOT NULL
+);
+
+-- Liens à usage unique pour choisir un mot de passe (invitation ou mot de passe oublié).
+-- On ne garde que l'empreinte du jeton.
+CREATE TABLE jetons (
+  jeton TEXT PRIMARY KEY,
+  admin_id INTEGER NOT NULL REFERENCES admins (id) ON DELETE CASCADE,
+  objet TEXT NOT NULL CHECK (objet IN ('invitation', 'reinitialisation')),
+  expire_le TEXT NOT NULL
 );
 
 -- Sessions de connexion : on ne garde que l'empreinte du jeton, jamais le jeton.

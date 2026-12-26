@@ -137,3 +137,49 @@
   .list td { padding: 3px 0; border: 0; }
   .detail-actions .btn { width: 100%; }
 }
+
+/* ---------- Connexion, mot de passe oublié, choix du mot de passe ---------- */
+.narrow { max-width: 440px; margin: 0 auto; }
+.narrow h1 { font-size: 1.8rem; }
+.narrow .field { margin-top: 16px; }
+.narrow .actions { align-items: center; }
+.admin-session .link-btn { color: var(--blue); }
+
+/* ---------- Équipe ---------- */
+.team-list { margin: 14px 0; padding: 0; list-style: none; }
+.team-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--blue-soft);
+}
+.team-list strong { color: var(--navy); }
+.team-list .sub { display: block; color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; }
+.team-actions { display: flex; gap: 12px; }
+.team-form { margin-top: 18px; padding-top: 14px; border-top: 2px solid var(--blue-soft); }
+.team-form h3 { margin: 0 0 4px; color: var(--navy); font-size: 1.05rem; }
+
+.link-box { display: block; }
+.link-box p { margin: 0 0 10px; }
+.link-copy { display: flex; gap: 8px; }
+.link-copy input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: .9rem;
+}
+
+.narrow-dialog { width: min(480px, calc(100vw - 24px)); }
+.narrow-dialog .field { margin-top: 14px; }
+
+@media (max-width: 639px) {
+  .admin-session { flex-wrap: wrap; }
+  .link-copy { flex-direction: column; }
+}

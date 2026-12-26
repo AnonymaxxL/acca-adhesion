@@ -1,9 +1,18 @@
-// API de l'espace admin (/api/admin/...). Tout est réservé aux comptes connectés.
+// API de l'espace admin (/api/admin/...).
 
 import { currentAdmin, login, logout } from "./auth.js";
 import { toCsv } from "./csv.js";
 import { decide, getDemande, resend } from "./demandes.js";
 import { isTestMode } from "./emails.js";
+import {
+  addMember,
+  changePassword,
+  forgotPassword,
+  listTeam,
+  removeMember,
+  resendMemberLink,
+  setPasswordWithLink,
+} from "./equipe.js";
 import { fail, isSameOrigin, json, readJson } from "./http.js";
 import { parisToday } from "./validation.js";
 
@@ -19,14 +28,29 @@ export async function handleAdmin(request, env, url) {
     return fail(403, "forbidden", "Requête refusée.");
   }
 
-  if (path === "/connexion" && method === "POST") return login(request, env);
-  if (path === "/deconnexion" && method === "POST") return logout(request, env);
+  // Accessibles sans être connecté.
+  if (method === "POST") {
+    if (path === "/connexion") return login(request, env);
+    if (path === "/deconnexion") return logout(request, env);
+    if (path === "/mot-de-passe-oublie") return forgotPassword(request, env);
+    if (path === "/definir-mot-de-passe") return setPasswordWithLink(request, env);
+  }
 
   const admin = await currentAdmin(request, env);
   if (!admin) return fail(401, "unauthenticated", "Connectez-vous pour continuer.");
 
   if (path === "/moi" && method === "GET") {
-    return json({ ok: true, nom: admin.nom, email: admin.email, modeTest: isTestMode(env) });
+    return json({ ok: true, id: admin.id, nom: admin.nom, email: admin.email, modeTest: isTestMode(env) });
+  }
+  if (path === "/compte/mot-de-passe" && method === "POST") return changePassword(request, env, admin);
+
+  if (path === "/equipe" && method === "GET") return listTeam(env, admin);
+  if (path === "/equipe" && method === "POST") return addMember(request, env, admin);
+  const member = /^\/equipe\/(\d+)(\/lien)?$/.exec(path);
+  if (member) {
+    const id = Number(member[1]);
+    if (member[2] && method === "POST") return resendMemberLink(request, env, admin, id);
+    if (!member[2] && method === "DELETE") return removeMember(env, admin, id);
   }
 
   if (path === "/demandes" && method === "GET") {

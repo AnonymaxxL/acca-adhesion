@@ -177,6 +177,7 @@ input[type="text"],
 input[type="email"],
 input[type="tel"],
 input[type="date"],
+input[type="password"],
 select,
 textarea {
   width: 100%;
@@ -402,3 +403,31 @@ textarea:focus-visible {
 
 /* ---------- Icônes : bibliothèque SVG cachée ---------- */
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+/* ---------- Conseil après l'envoi ---------- */
+.success .success-tip { max-width: 52ch; margin: 18px auto 0; text-align: left; }
+.success-tip a { color: inherit; }
+
+/* ---------- Pied de page ---------- */
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 10px;
+  max-width: 840px;
+  margin: 18px auto 0;
+  color: var(--muted);
+  font-size: .9rem;
+}
+.site-footer a { color: var(--blue); font-weight: 600; }
+
+/* ---------- Pages de texte (confidentialité, mentions légales) ---------- */
+.doc { max-width: 760px; }
+.doc .brand a { display: flex; align-items: center; gap: 16px; color: inherit; text-decoration: none; }
+.doc h1 { text-align: left; font-size: clamp(1.6rem, 4.5vw, 2.1rem); }
+.doc h1::after { margin: 12px 0 0; }
+.doc h2 { margin: 28px 0 8px; color: var(--navy); font-size: 1.15rem; }
+.doc p, .doc li { overflow-wrap: anywhere; }
+.doc ul { padding-left: 1.2rem; }
+.doc a { color: var(--blue); font-weight: 600; }
+.doc .updated { margin-top: 28px; color: var(--muted); font-size: .9rem; }
+.back-link { display: inline-block; margin-top: 24px; }

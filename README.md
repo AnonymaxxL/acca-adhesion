@@ -3,10 +3,21 @@
 Nouvelle version du formulaire, sans Google Apps Script ni Google Sheets :
 
 - **Le formulaire** est le même qu'avant (mêmes étapes, même design, mêmes vérifications).
-- **Les demandes** sont enregistrées dans une vraie base de données (Cloudflare D1).
-- **L'espace admin** (`/admin/`) remplace le tableau : liste, recherche, boutons Accepter / Refuser, export Excel.
-- **Les e-mails** partent par Brevo, depuis l'adresse de l'association, authentifiée par son domaine.
+- **Les demandes** sont enregistrées dans une vraie base de données (Cloudflare D1, stockée dans l'Union européenne).
+- **L'espace admin** (`/admin/`) remplace le tableau : liste, recherche, boutons Accepter / Refuser, export Excel, gestion de l'équipe.
+- **Les e-mails** partent par Brevo, depuis l'adresse de l'association.
 - **L'hébergement** est sur Cloudflare : gratuit, et le site ne se met jamais en veille.
+
+## Une seule adresse partout : contact.acca01@gmail.com
+
+Cette adresse sert à tout :
+
+- elle envoie les e-mails (accusé de réception, décision, invitations, mots de passe) ;
+- elle reçoit les réponses des candidats ;
+- elle reçoit l'avis de chaque nouvelle demande ;
+- c'est le contact affiché sur le formulaire, la page fermée, la politique de confidentialité et les mentions légales.
+
+Elle n'est écrite qu'à un seul endroit : `ACCA_EMAIL` dans `wrangler.toml`. Les pages la reçoivent automatiquement. Pour la changer un jour, il suffit de modifier cette ligne puis de remettre en ligne.
 
 ## 1. Tester sur ton PC
 
@@ -19,26 +30,29 @@ npm run admin:creer -- --email ton.adresse@exemple.fr --nom "Ton Nom"
 npm run dev
 ```
 
-- La 3e commande crée ton compte admin et **affiche ton mot de passe une seule fois** : note-le.
+- La 3e commande crée ton compte admin et **affiche ton mot de passe une seule fois** : note-le. Tu pourras le changer ensuite dans l'espace admin (« Mon mot de passe »).
 - Ouvre ensuite <http://localhost:8787> pour le formulaire et <http://localhost:8787/admin/> pour l'espace admin.
 
-Sans clé Brevo, **aucun e-mail ne part**. Ils s'affichent dans le terminal, et l'espace admin affiche « Mode test ».
+Sans clé Brevo, **aucun e-mail ne part**. Ils s'affichent dans le terminal (avec les liens d'invitation et de mot de passe), et l'espace admin affiche « Mode test ».
 
 Tests automatiques : `npm test`.
 
-## 2. Envoyer de vrais e-mails (le test anti-spam)
+## 2. Envoyer de vrais e-mails avec Brevo
 
-C'est ce test qui dit si les mails arrivent bien dans la boîte de réception.
+C'est le même principe que pour Joxial : une adresse Gmail comme expéditeur, sans nom de domaine, donc **aucun réglage DNS**.
 
-1. Crée un compte gratuit sur [brevo.com](https://www.brevo.com).
-2. Dans Brevo, ajoute le domaine `dorient-c-moukila.com` (rubrique des expéditeurs et domaines), puis clique sur « Authentifier ».
-3. Brevo affiche plusieurs enregistrements DNS (code Brevo, DKIM, DMARC). Ajoute-les **tous** dans la zone DNS du domaine chez Hostinger, puis reviens dans Brevo cliquer sur « Vérifier ». La prise en compte peut prendre quelques heures.
-4. Ajoute l'expéditeur `contact@dorient-c-moukila.com`.
-5. Crée une clé API (rubrique « SMTP & API », onglet « Clés API »).
-6. Copie le fichier `.dev.vars.example` sous le nom `.dev.vars` et colles-y la clé. **Ce fichier ne doit jamais être partagé** (il est ignoré par git).
-7. Relance `npm run dev`, puis envoie une demande avec tes propres adresses (Gmail, Outlook, Yahoo…).
+1. Crée un compte gratuit sur [brevo.com](https://www.brevo.com), de préférence avec `contact.acca01@gmail.com` : le compte appartiendra ainsi à l'association.
+2. Dans Brevo, va dans la rubrique des **expéditeurs** et ajoute :
+   - nom : `Association Congolaise de la Côte d’Azur (ACCA)` ;
+   - adresse : `contact.acca01@gmail.com`.
+   Brevo envoie un code ou un lien de confirmation dans la boîte Gmail : valide-le.
+3. Crée une clé API (rubrique « SMTP & API », onglet « Clés API »).
+4. Copie le fichier `.dev.vars.example` sous le nom `.dev.vars` et colles-y la clé. **Ce fichier ne doit jamais être partagé** (il est ignoré par git).
+5. Relance `npm run dev`, puis envoie des demandes avec des adresses de test chez **Gmail, Outlook et Yahoo**.
 
-**Vérifier un mail reçu dans Gmail** : ouvre-le, puis ⋮ > « Afficher l'original ». Les lignes **SPF**, **DKIM** et **DMARC** doivent toutes indiquer `PASS`. Si l'une ne passe pas, il manque un enregistrement DNS.
+**Ce qu'il faut regarder** : dans quel dossier arrive chaque e-mail (boîte de réception ou courrier indésirable). C'est ce test qui compte.
+
+Si un e-mail arrive dans les indésirables, clique sur « Non spam » et ajoute `contact.acca01@gmail.com` aux contacts : les suivants arriveront mieux. La page de succès du formulaire conseille d'ailleurs aux candidats d'ajouter l'adresse à leurs contacts.
 
 ## 3. Mettre en ligne sur Cloudflare
 
@@ -46,9 +60,9 @@ C'est ce test qui dit si les mails arrivent bien dans la boîte de réception.
    ```bash
    npx wrangler login
    ```
-2. Crée la base en ligne :
+2. Crée la base en ligne, **dans l'Union européenne** (c'est ce que dit la politique de confidentialité) :
    ```bash
-   npx wrangler d1 create acca-adhesion
+   npx wrangler d1 create acca-adhesion --jurisdiction eu
    ```
    Copie le `database_id` affiché dans `wrangler.toml`, à la place de `00000000-0000-0000-0000-000000000000`.
 3. Prépare la base, enregistre la clé Brevo, puis mets en ligne :
@@ -58,13 +72,40 @@ C'est ce test qui dit si les mails arrivent bien dans la boîte de réception.
    npm run deploy
    ```
    L'adresse du site s'affiche à la fin, du type `https://acca-adhesion.<ton-compte>.workers.dev`.
-4. Crée les comptes admin en ligne (le président, le secrétaire…) :
+4. Crée **le premier compte admin** en ligne (le tien, ou celui du secrétaire) :
    ```bash
-   npm run admin:creer -- --email president@exemple.fr --nom "Prénom Nom" --en-ligne
+   npm run admin:creer -- --email secretaire@exemple.fr --nom "Prénom Nom" --en-ligne
    ```
-   Chaque personne reçoit son mot de passe de ta part.
+   Les autres membres du Comité s'ajoutent ensuite depuis l'espace admin, bouton « Équipe ». Plus besoin du terminal.
 
-**Changer un mot de passe** : relance la même commande pour la même adresse. Un nouveau mot de passe est créé, et les sessions ouvertes de ce compte sont fermées.
+## 4. L'espace admin
+
+- **Demandes** : onglets En attente / Acceptées / Refusées, recherche, détail d'une demande, Accepter, Refuser (le motif est demandé), Remettre en attente, renvoyer un e-mail raté, supprimer une demande, export Excel.
+- **Équipe** : inviter une personne (nom + adresse). Elle reçoit un e-mail avec un lien pour choisir son mot de passe, valable 3 jours. Le lien s'affiche aussi à l'écran, avec un bouton « Copier » : si l'e-mail n'arrive pas, tu peux le lui envoyer par WhatsApp ou SMS. On peut aussi renvoyer une invitation, envoyer un lien de nouveau mot de passe, ou retirer l'accès de quelqu'un.
+- **Mon mot de passe** : chacun change son propre mot de passe. Les autres appareils connectés sont alors déconnectés.
+- **Mot de passe oublié ?** (sur l'écran de connexion) : un lien valable 1 heure est envoyé par e-mail. Il ne sert qu'une fois.
+
+Les mots de passe font au moins 10 caractères. Après 5 essais ratés, la connexion est bloquée 15 minutes pour ce compte.
+
+## 5. Entretien automatique
+
+Chaque nuit (vers 4 h ou 5 h, heure de Paris), le site fait le ménage tout seul :
+
+- les demandes **refusées depuis plus d'un an** sont supprimées (comme annoncé dans la politique de confidentialité) ;
+- les sessions et liens expirés sont effacés ;
+- les traces anti-robots de plus de 24 heures sont effacées.
+
+Les demandes acceptées et en attente ne sont jamais supprimées automatiquement.
+
+## Les pages du site
+
+| Adresse | Contenu |
+|---|---|
+| `/` | Le formulaire |
+| `/confidentialite` | La politique de confidentialité |
+| `/mentions-legales` | Les mentions légales |
+| `/statuts.pdf` | Les statuts de l'ACCA |
+| `/admin/` | L'espace admin |
 
 ## Réglages
 
@@ -72,25 +113,30 @@ Tout se règle dans `wrangler.toml`, rubrique `[vars]`. Après une modification,
 
 | Réglage | Rôle |
 |---|---|
-| `MAIL_FROM` | Adresse d'envoi des e-mails (son domaine doit être authentifié dans Brevo) |
-| `MAIL_FROM_NAME` | Nom affiché comme expéditeur |
-| `MAIL_SIGNATURE` | Nom en signature des e-mails |
-| `SECRETARY_EMAIL` | Reçoit les nouvelles demandes, et reçoit les réponses des candidats |
+| `ACCA_EMAIL` | L'adresse unique de l'association (voir plus haut). Elle doit être validée comme expéditeur dans Brevo |
+| `MAIL_FROM_NAME` | Nom affiché comme expéditeur des e-mails |
+| `MAIL_SIGNATURE` | Signature des e-mails (« Le secrétariat de l'ACCA ») |
 | `HELLOASSO_URL` | Lien de paiement envoyé quand une demande est acceptée |
-| `STATUTES_URL`, `PRIVACY_NOTICE_URL` | Liens des statuts et de la notice. Si l'un des deux est vide, le formulaire reste fermé |
+| `STATUTES_URL`, `PRIVACY_NOTICE_URL` | Liens des statuts et de la politique de confidentialité. Si l'un des deux est vide, le formulaire reste fermé |
+
+La clé Brevo n'est **jamais** dans `wrangler.toml` : elle est dans `.dev.vars` sur ton PC, et dans les secrets Cloudflare en ligne.
 
 ## Quand l'ACCA aura son propre domaine
 
-1. Authentifie le nouveau domaine dans Brevo (comme à l'étape 2).
-2. Change `MAIL_FROM` et `SECRETARY_EMAIL` dans `wrangler.toml`, puis relance `npm run deploy`.
-3. Si tu veux, rattache aussi le domaine au site dans Cloudflare (Workers > acca-adhesion > Domaines). Le formulaire aura alors une adresse comme `adhesion.acca06.fr`.
+1. Dans Brevo, ajoute le domaine et clique sur « Authentifier ». Ajoute dans la zone DNS du domaine **tous** les enregistrements que Brevo affiche, puis reviens cliquer sur « Vérifier ».
+2. Ajoute la nouvelle adresse comme expéditeur dans Brevo.
+3. Change `ACCA_EMAIL` dans `wrangler.toml`, puis relance `npm run deploy`. Tout le site suit.
+4. Si tu veux, rattache aussi le domaine au site dans Cloudflare (Workers > acca-adhesion > Domaines).
 
 ## Ce qui change par rapport à Apps Script
 
+- **Une seule adresse** pour tout, au lieu d'un alias Gmail d'envoi et d'une adresse de secrétariat séparée.
+- **Des comptes personnels** pour chaque membre du Comité, au lieu d'un Google Sheets partagé.
 - **Le refus** : le motif est demandé au moment de refuser. Il n'y a plus de cas « motif à renseigner ».
 - **Les e-mails ratés** : un bouton permet de les renvoyer. La liste les signale par « ⚠ À vérifier ».
 - **Deux personnes qui traitent la même demande en même temps** : c'est bloqué, il ne part qu'un seul e-mail.
 - **Les doublons** : c'est la base elle-même qui bloque une deuxième demande active pour la même adresse.
 - **Contre les robots** : au plus 5 demandes par heure depuis une même connexion. Ça évite que des robots fassent envoyer des accusés de réception à des inconnus, ce qui abîmerait la réputation de l'adresse d'envoi.
 - **Les horloges mal réglées** : l'anti-robot mesure la durée de remplissage dans le navigateur. Une horloge d'ordinateur mal réglée ne bloque plus un candidat.
-- **La suppression** : une demande peut être supprimée depuis l'espace admin, par exemple pour une demande d'effacement (RGPD).
+- **La suppression** : une demande peut être supprimée depuis l'espace admin, par exemple pour une demande d'effacement (RGPD). Les refus de plus d'un an partent tout seuls.
+- **Les statuts, la politique de confidentialité et les mentions légales** sont hébergés sur le site, avec un pied de page sur chaque page.

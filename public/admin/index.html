@@ -16,29 +16,71 @@
     <header class="brand admin-brand">
       <img class="brand-logo" src="/logo-acca-compact.png" alt="Logo de l'ACCA">
       <p class="brand-name">Demandes d'adhésion<br>Espace administration</p>
-      <div class="admin-session" id="session" hidden>
+      <nav class="admin-session" id="session" hidden aria-label="Mon compte">
         <span id="adminName"></span>
+        <button type="button" class="link-btn" id="teamBtn">Équipe</button>
+        <button type="button" class="link-btn" id="accountBtn">Mon mot de passe</button>
         <button type="button" class="link-btn" id="logoutBtn">Se déconnecter</button>
-      </div>
+      </nav>
     </header>
 
     <p class="muted" id="loading">Chargement…</p>
 
     <!-- Connexion -->
-    <section id="loginView" class="login" hidden aria-labelledby="loginTitle">
+    <section id="loginView" class="narrow" hidden aria-labelledby="loginTitle">
       <h1 id="loginTitle">Connexion</h1>
+      <p class="notice" id="loginInfo" role="status" hidden></p>
       <form id="loginForm" novalidate>
         <div class="field">
           <label for="loginEmail">Adresse e-mail</label>
-          <input id="loginEmail" name="email" type="email" autocomplete="username" required>
+          <input id="loginEmail" type="email" autocomplete="username" required>
         </div>
         <div class="field">
           <label for="loginPassword">Mot de passe</label>
-          <input id="loginPassword" name="motDePasse" type="password" autocomplete="current-password" required>
+          <input id="loginPassword" type="password" autocomplete="current-password" required>
         </div>
         <p class="notice notice-error" id="loginError" role="alert" hidden></p>
+        <div class="actions">
+          <button type="button" class="link-btn" data-view="forgotView">Mot de passe oublié ?</button>
+          <button type="submit" class="btn btn-primary">Se connecter</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Mot de passe oublié -->
+    <section id="forgotView" class="narrow" hidden aria-labelledby="forgotTitle">
+      <h1 id="forgotTitle">Mot de passe oublié</h1>
+      <p class="step-intro">Indiquez l'adresse de votre compte : vous recevrez un lien pour choisir un nouveau mot de passe.</p>
+      <form id="forgotForm" novalidate>
+        <div class="field">
+          <label for="forgotEmail">Adresse e-mail</label>
+          <input id="forgotEmail" type="email" autocomplete="username" required>
+        </div>
+        <p class="notice notice-error" id="forgotError" role="alert" hidden></p>
+        <p class="notice" id="forgotDone" role="status" hidden></p>
+        <div class="actions">
+          <button type="button" class="link-btn" data-view="loginView">← Retour à la connexion</button>
+          <button type="submit" class="btn btn-primary">Recevoir le lien</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Choix du mot de passe depuis un lien reçu par e-mail -->
+    <section id="linkView" class="narrow" hidden aria-labelledby="linkTitle">
+      <h1 id="linkTitle">Choisir votre mot de passe</h1>
+      <p class="step-intro">Au moins 10 caractères. Une phrase courte que vous retenez facilement est un bon choix.</p>
+      <form id="linkForm" novalidate>
+        <div class="field">
+          <label for="linkPassword">Nouveau mot de passe</label>
+          <input id="linkPassword" type="password" autocomplete="new-password" minlength="10" required>
+        </div>
+        <div class="field">
+          <label for="linkConfirm">Confirmez le mot de passe</label>
+          <input id="linkConfirm" type="password" autocomplete="new-password" minlength="10" required>
+        </div>
+        <p class="notice notice-error" id="linkError" role="alert" hidden></p>
         <div class="actions actions-end">
-          <button type="submit" class="btn btn-primary" id="loginBtn">Se connecter</button>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
         </div>
       </form>
     </section>
@@ -88,7 +130,7 @@
   <dialog id="detail" class="detail" aria-labelledby="detailTitle">
     <div class="detail-head">
       <h2 id="detailTitle"></h2>
-      <button type="button" class="link-btn" id="closeDetail">Fermer</button>
+      <button type="button" class="link-btn" data-close>Fermer</button>
     </div>
     <p id="detailStatus"></p>
     <div id="detailBody" class="recap"></div>
@@ -106,6 +148,70 @@
     </div>
 
     <div class="actions detail-actions" id="detailActions"></div>
+  </dialog>
+
+  <!-- Équipe -->
+  <dialog id="teamDialog" class="detail" aria-labelledby="teamTitle">
+    <div class="detail-head">
+      <h2 id="teamTitle">Équipe</h2>
+      <button type="button" class="link-btn" data-close>Fermer</button>
+    </div>
+    <p class="field-hint">Chaque personne de l'équipe a son propre compte et peut consulter et traiter les demandes.</p>
+    <ul class="team-list" id="teamList"></ul>
+
+    <p class="notice notice-error" id="teamError" role="alert" hidden></p>
+    <div class="notice link-box" id="teamLinkBox" role="status" hidden>
+      <p id="teamLinkText"></p>
+      <div class="link-copy">
+        <input type="text" id="teamLink" readonly aria-label="Lien à transmettre">
+        <button type="button" class="btn btn-secondary btn-small" id="copyLink">Copier</button>
+      </div>
+    </div>
+
+    <form id="teamForm" class="team-form" novalidate>
+      <h3>Inviter une personne</h3>
+      <div class="grid">
+        <div class="field">
+          <label for="teamName">Nom</label>
+          <input id="teamName" type="text" autocomplete="off" required>
+        </div>
+        <div class="field">
+          <label for="teamEmail">Adresse e-mail</label>
+          <input id="teamEmail" type="email" autocomplete="off" required>
+        </div>
+      </div>
+      <p class="field-hint">Elle reçoit un e-mail avec un lien pour choisir son mot de passe (valable 3 jours).</p>
+      <div class="actions actions-end">
+        <button type="submit" class="btn btn-primary">Envoyer l'invitation</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Mon mot de passe -->
+  <dialog id="accountDialog" class="detail narrow-dialog" aria-labelledby="accountTitle">
+    <div class="detail-head">
+      <h2 id="accountTitle">Mon mot de passe</h2>
+      <button type="button" class="link-btn" data-close>Fermer</button>
+    </div>
+    <form id="accountForm" novalidate>
+      <div class="field">
+        <label for="currentPassword">Mot de passe actuel</label>
+        <input id="currentPassword" type="password" autocomplete="current-password" required>
+      </div>
+      <div class="field">
+        <label for="newPassword">Nouveau mot de passe (10 caractères minimum)</label>
+        <input id="newPassword" type="password" autocomplete="new-password" minlength="10" required>
+      </div>
+      <div class="field">
+        <label for="confirmPassword">Confirmez le nouveau mot de passe</label>
+        <input id="confirmPassword" type="password" autocomplete="new-password" minlength="10" required>
+      </div>
+      <p class="notice notice-error" id="accountError" role="alert" hidden></p>
+      <p class="notice" id="accountDone" role="status" hidden>Mot de passe changé. Vos autres appareils ont été déconnectés.</p>
+      <div class="actions actions-end">
+        <button type="submit" class="btn btn-primary">Changer le mot de passe</button>
+      </div>
+    </form>
   </dialog>
 
   <script src="/admin/admin.js"></script>

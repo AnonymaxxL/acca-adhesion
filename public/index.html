@@ -189,7 +189,7 @@
               <input type="checkbox" id="accepteStatuts" name="accepteStatuts" required data-validate aria-describedby="accepteStatuts-error">
               <span>J'ai lu et j'accepte les statuts de l'ACCA. <span class="req" aria-hidden="true">*</span></span>
             </label>
-            <a class="doc-link" id="statutsLink" href="#" target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-doc"/></svg>Consulter les statuts</a>
+            <a class="doc-link" id="statutsLink" href="/statuts.pdf" target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-doc"/></svg>Consulter les statuts</a>
             <p class="error" id="accepteStatuts-error" aria-live="polite"></p>
           </div>
 
@@ -206,7 +206,7 @@
               <input type="checkbox" id="consentDonnees" name="consentDonnees" required data-validate aria-describedby="consentDonnees-error">
               <span>J'accepte que mes données soient utilisées pour traiter ma demande d'adhésion. <span class="req" aria-hidden="true">*</span></span>
             </label>
-            <a class="doc-link" id="privacyLink" href="#" target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-doc"/></svg>Consulter la politique de confidentialité</a>
+            <a class="doc-link" id="privacyLink" href="/confidentialite" target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-doc"/></svg>Consulter la politique de confidentialité</a>
             <p class="error" id="consentDonnees-error" aria-live="polite"></p>
           </div>
 
@@ -250,9 +250,21 @@
       <h2 id="success-title" tabindex="-1">Votre demande a bien été enregistrée</h2>
       <p>Merci d'avoir rempli le formulaire. L'adresse e-mail indiquée est <strong id="successEmail"></strong>.</p>
       <p id="successMessage"></p>
+      <p class="notice success-tip" id="successTip">
+        <svg class="icon icon-lg" aria-hidden="true"><use href="#i-mail"/></svg>
+        <span>Pour être sûr(e) de recevoir notre réponse, ajoutez <strong><a data-email href="mailto:contact.acca01@gmail.com">contact.acca01@gmail.com</a></strong> à vos contacts.</span>
+      </p>
     </section>
 
   </main>
+
+  <footer class="site-footer">
+    <a href="/mentions-legales">Mentions légales</a>
+    <span aria-hidden="true">·</span>
+    <a href="/confidentialite">Confidentialité</a>
+    <span aria-hidden="true">·</span>
+    <a data-email href="mailto:contact.acca01@gmail.com">contact.acca01@gmail.com</a>
+  </footer>
 
   <script src="form.js"></script>
 </body>

@@ -3,6 +3,10 @@
 import { handleAdmin } from "./admin.js";
 import { formIsOpen, submitApplication } from "./demandes.js";
 import { escapeHtml, fail, withSecurityHeaders } from "./http.js";
+import { dailyMaintenance } from "./maintenance.js";
+
+// Pages où le serveur place l'adresse e-mail de l'ACCA et les liens des documents.
+const PAGES = new Set(["/", "/index.html", "/confidentialite", "/mentions-legales"]);
 
 export default {
   async fetch(request, env, ctx) {
@@ -15,15 +19,17 @@ export default {
       );
     }
   },
+
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(dailyMaintenance(env));
+  },
 };
 
 async function route(request, env, ctx) {
   const url = new URL(request.url);
   const path = url.pathname;
 
-  if ((path === "/" || path === "/index.html") && request.method === "GET") {
-    return publicForm(request, env);
-  }
+  if (PAGES.has(path) && request.method === "GET") return page(request, env, path);
   if (path === "/api/demandes") {
     if (request.method !== "POST") return fail(405, "method", "Méthode non autorisée.");
     return submitApplication(request, env, ctx);
@@ -34,13 +40,23 @@ async function route(request, env, ctx) {
   return env.ASSETS.fetch(request);
 }
 
-// Page du formulaire : on y place les liens des statuts et de la notice,
-// comme le faisait le modèle Apps Script (<?= statutesUrl ?>).
-async function publicForm(request, env) {
-  if (!formIsOpen(env)) return closedPage();
+// L'adresse e-mail n'est écrite qu'à un seul endroit (ACCA_EMAIL dans wrangler.toml) :
+// le serveur la place dans chaque élément marqué data-email.
+async function page(request, env, path) {
+  const isForm = path === "/" || path === "/index.html";
+  if (isForm && !formIsOpen(env)) return closedPage(env);
 
-  const asset = await env.ASSETS.fetch(new Request(new URL("/", request.url)));
-  const page = new HTMLRewriter()
+  const asset = await env.ASSETS.fetch(new Request(new URL(isForm ? "/" : path, request.url)));
+  if (!asset.ok) return asset;
+
+  const email = env.ACCA_EMAIL || "";
+  const rewritten = new HTMLRewriter()
+    .on("[data-email]", {
+      element(el) {
+        el.setInnerContent(email);
+        if (el.tagName === "a") el.setAttribute("href", `mailto:${email}`);
+      },
+    })
     .on("#statutsLink", {
       element(el) {
         el.setAttribute("href", env.STATUTES_URL);
@@ -51,28 +67,25 @@ async function publicForm(request, env) {
         el.setAttribute("href", env.PRIVACY_NOTICE_URL);
       },
     })
-    .on("#app", {
-      element(el) {
-        el.setAttribute("data-contact", env.SECRETARY_EMAIL || "");
-      },
-    })
     .transform(asset);
 
-  const response = new Response(page.body, page);
+  const response = new Response(rewritten.body, rewritten);
   response.headers.delete("etag");
   response.headers.set("cache-control", "no-cache");
   return response;
 }
 
-function closedPage() {
-  const title = "Demande d'adhésion – ACCA";
+function closedPage(env) {
+  const email = escapeHtml(env.ACCA_EMAIL || "");
   const html =
     '<!doctype html><html lang="fr"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1">' +
-    `<title>${escapeHtml(title)}</title><link rel="stylesheet" href="/style.css"></head>` +
+    "<title>Demande d'adhésion – ACCA</title>" +
+    '<link rel="stylesheet" href="/style.css"></head>' +
     '<body><main class="card"><h1>Le formulaire n\'est pas encore ouvert</h1>' +
     '<p class="step-intro">Aucune donnée ne peut être envoyée pour le moment. ' +
     "La notice de confidentialité et les statuts seront mis à disposition avant l'ouverture.</p>" +
+    (email ? `<p class="step-intro">Contact : <a href="mailto:${email}">${email}</a></p>` : "") +
     "</main></body></html>";
   return new Response(html, {
     headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" },

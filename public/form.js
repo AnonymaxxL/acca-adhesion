@@ -7,7 +7,6 @@
 
   const TOTAL_STEPS = 3;
 
-  const app = document.getElementById("app");
   const form = document.getElementById("adhesionForm");
   const steps = [...form.querySelectorAll(".step")];
   const progressBar = document.getElementById("progressBar");
@@ -367,7 +366,8 @@
   });
 
   function showSuccess(email, confirmationSent) {
-    const contact = app.dataset.contact || "";
+    const contactLink = document.querySelector(".site-footer [data-email]");
+    const contact = contactLink ? contactLink.textContent.trim() : "";
     document.getElementById("successEmail").textContent = email;
     document.getElementById("successMessage").textContent = confirmationSent
       ? "Votre demande sera examinée sous 72 h maximum. Un e-mail de confirmation a été envoyé à " +

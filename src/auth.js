@@ -57,7 +57,18 @@ export async function verifyPassword(password, stored) {
   return sameBytes(hash, fromBase64(parts[3]));
 }
 
-function randomToken() {
+export const MIN_PASSWORD_LENGTH = 10;
+
+// Renvoie un message si le mot de passe ne convient pas, sinon "".
+export function passwordProblem(password) {
+  if (typeof password !== "string" || password.length < MIN_PASSWORD_LENGTH) {
+    return `Le mot de passe doit faire au moins ${MIN_PASSWORD_LENGTH} caractères.`;
+  }
+  if (password.length > 200) return "Le mot de passe est trop long.";
+  return "";
+}
+
+export function randomToken() {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   return toBase64(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
@@ -66,12 +77,12 @@ function sessionCookie(token, maxAgeSeconds) {
   return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAgeSeconds}`;
 }
 
-// Renvoie l'admin connecté ({ id, email, nom }) ou null.
+// Renvoie l'admin connecté ({ id, email, nom, session }) ou null.
 export async function currentAdmin(request, env) {
   const token = getCookie(request, SESSION_COOKIE);
   if (!token) return null;
   return env.DB.prepare(
-    `SELECT admins.id, admins.email, admins.nom FROM sessions
+    `SELECT admins.id, admins.email, admins.nom, sessions.jeton AS session FROM sessions
      JOIN admins ON admins.id = sessions.admin_id
      WHERE sessions.jeton = ? AND sessions.expire_le > ?`
   )
