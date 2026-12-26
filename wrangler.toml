@@ -10,12 +10,12 @@ directory = "./public"
 binding = "ASSETS"
 run_worker_first = ["/", "/index.html", "/confidentialite", "/mentions-legales", "/api/*"]
 
-# Base de données. Pour la mise en ligne, remplace database_id par l'identifiant
-# donné par : npx wrangler d1 create acca-adhesion --jurisdiction eu
+# Base de données, créée dans l'Union européenne avec :
+# npx wrangler d1 create acca-adhesion --jurisdiction eu
 [[d1_databases]]
 binding = "DB"
 database_name = "acca-adhesion"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "d33d283c-d10a-4a1f-b458-6f3e593befba"
 migrations_dir = "migrations"
 
 # Entretien chaque nuit à 3 h (heure UTC) : suppression des demandes refusées
