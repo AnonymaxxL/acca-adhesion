@@ -33,17 +33,26 @@ export function renderEmail(env, { greeting, paragraphs, block, cta, after = [] 
 
   const html = `<!DOCTYPE html>
 <html lang="fr">
-  <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
-  <body style="margin:0;padding:24px;background-color:#f2f6f5;font-family:Arial,Helvetica,sans-serif;color:#263b3e;">
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:540px;margin:0 auto;background:#ffffff;border:1px solid #dce7e4;border-radius:14px;">
+  <head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      /* Téléphone : marges réduites, pour que le texte occupe toute la largeur de l'écran. */
+      @media only screen and (max-width: 620px) {
+        .acca-page { padding: 10px 4px !important; }
+        .acca-pad { padding-left: 16px !important; padding-right: 16px !important; }
+      }
+    </style>
+  </head>
+  <body class="acca-page" style="margin:0;padding:24px 12px;background-color:#f2f6f5;font-family:Arial,Helvetica,sans-serif;color:#263b3e;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:760px;margin:0 auto;background:#ffffff;border:1px solid #dce7e4;border-radius:14px;">
       <tr>
-        <td style="padding:22px 28px 14px;border-bottom:3px solid #d3ad58;">
+        <td class="acca-pad" style="padding:22px 32px 14px;border-bottom:3px solid #d3ad58;">
           <span style="font-size:22px;font-weight:800;color:#17323a;letter-spacing:0.04em;">ACCA</span>
           <span style="display:block;font-size:13px;color:#617477;">Association Congolaise de la Côte d’Azur</span>
         </td>
       </tr>
       <tr>
-        <td style="padding:24px 28px;">
+        <td class="acca-pad" style="padding:24px 32px;">
           ${paragraph(greeting, "margin:0 0 16px;font-size:16px;font-weight:bold;color:#17323a;")}
           ${paragraphs.map((value) => paragraph(value, body)).join("\n          ")}
           ${block ? block.html : ""}
@@ -57,7 +66,7 @@ export function renderEmail(env, { greeting, paragraphs, block, cta, after = [] 
         </td>
       </tr>
       <tr>
-        <td style="padding:14px 28px;border-top:1px solid #eef3f2;font-size:12px;line-height:1.5;color:#8a9a9c;">
+        <td class="acca-pad" style="padding:14px 32px;border-top:1px solid #eef3f2;font-size:12px;line-height:1.5;color:#8a9a9c;">
           ${escapeHtml(ASSOCIATION)} · ${escapeHtml(ADDRESS)}
         </td>
       </tr>
