@@ -98,6 +98,89 @@ export function secretariatEmail(demande, adminUrl, env) {
   };
 }
 
+// Guide du paiement HelloAsso, étape par étape. Libellés relevés sur le parcours d'adhésion
+// HelloAsso (Choix de l'adhésion > Adhérents > Coordonnées > Récapitulatif).
+// La cotisation est fixée par les statuts (article 6).
+// Les libellés HelloAsso sont entre « » (dans les deux versions) ; ** ** met en gras dans la version HTML.
+const PAYMENT_STEPS = [
+  {
+    title: "Choisissez votre formule",
+    text: "À l’étape **« Choix de l’adhésion »**, choisissez **une seule** formule : **5 € par mois** ou **60 € par an**. Si un don supplémentaire vous est proposé, il est facultatif. Cliquez sur **« Suivant »**.",
+  },
+  {
+    title: "Indiquez qui adhère",
+    text: "À l’étape **« Adhérents »**, indiquez votre prénom et votre nom. Si c’est vous qui payez, cochez **« Cet adhérent va effectuer le paiement »**. Cliquez sur **« Suivant »**.",
+  },
+  {
+    title: "Vos coordonnées",
+    text: "Remplissez vos coordonnées, de préférence avec la même adresse e-mail que dans votre demande d’adhésion. Cliquez sur **« Étape suivante »**.",
+  },
+  {
+    title: "Important : la contribution à HelloAsso",
+    warning: true,
+    text:
+      "Au **« Récapitulatif »**, HelloAsso ajoute automatiquement une ligne **« Votre contribution au fonctionnement de HelloAsso »**. Cette somme ne va pas à l’ACCA et elle est facultative.\n" +
+      "Si vous ne souhaitez pas la verser : cliquez sur **« Modifier ma contribution »** (ou **« Modifier »**), faites glisser le curseur tout à gauche ou tapez **0** dans la case **« votre soutien »**, puis cliquez sur **« Valider »**.\n" +
+      "Vérifiez ensuite que le montant **« À régler aujourd’hui »** est bien de **5 €** ou de **60 €**, selon votre formule.",
+  },
+  {
+    title: "Payez",
+    text: "Cochez les cases demandées (conditions d’utilisation), cliquez sur **« Valider et payer »**, puis réglez par carte bancaire.",
+  },
+];
+
+// « **texte** » marque les mots à mettre en gras (libellés des boutons HelloAsso).
+function boldHtml(value) {
+  return escapeHtml(value)
+    .replace(/\*\*(.+?)\*\*/g, '<strong style="color:#17323a;">$1</strong>')
+    .replace(/\n/g, "<br>");
+}
+
+// Espaces insécables : « Suivant » et 5 € ne sont jamais coupés en fin de ligne.
+function keepTogether(value) {
+  return value.replace(/« /g, "«\u00a0").replace(/ »/g, "\u00a0»").replace(/(\d) €/g, "$1\u00a0€");
+}
+
+function stepsBlock(rawSteps) {
+  const steps = rawSteps.map((step) => ({ ...step, title: keepTogether(step.title), text: keepTogether(step.text) }));
+  const text = steps
+    .map((step, i) => `${i + 1}. ${step.title}\n${step.text.replace(/\*\*/g, "")}`)
+    .join("\n\n");
+
+  // Chaque étape : une ligne, avec un tableau imbriqué (numéro + texte). L'étape importante
+  // est encadrée en jaune ; le fond est porté par une seule cellule (fiable dans Outlook).
+  const rows = steps
+    .map((step, i) => {
+      const box = step.warning
+        ? "padding:12px;background-color:#fff6d9;border:2px solid #d3ad58;border-radius:10px;"
+        : "padding:8px 0;";
+      const color = step.warning ? "#b06a00" : "#176b70";
+      return `<tr>
+              <td style="${box}">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                  <tr>
+                    <td style="width:36px;vertical-align:top;">
+                      <span style="display:inline-block;width:26px;height:26px;line-height:26px;border-radius:13px;background-color:${color};color:#ffffff;font-size:14px;font-weight:bold;text-align:center;">${i + 1}</span>
+                    </td>
+                    <td style="vertical-align:top;">
+                      <span style="display:block;margin:2px 0 4px;font-size:15px;font-weight:bold;color:${step.warning ? "#8a4f00" : "#17323a"};">${step.warning ? "⚠ " : ""}${escapeHtml(step.title)}</span>
+                      <span style="display:block;font-size:14px;line-height:1.55;color:#263b3e;">${boldHtml(step.text)}</span>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>`;
+    })
+    .join("\n            ");
+
+  const html = `<p style="margin:4px 0 8px;font-size:16px;font-weight:bold;color:#17323a;">Comment régler votre cotisation sur HelloAsso</p>
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 20px;">
+            ${rows}
+          </table>`;
+
+  return { text: `Comment régler votre cotisation sur HelloAsso :\n\n${text}`, html };
+}
+
 export function acceptanceEmail(demande, env) {
   return {
     subject: "ACCA — Votre demande d’adhésion est acceptée",
@@ -106,8 +189,9 @@ export function acceptanceEmail(demande, env) {
       greeting: `Bonjour ${demande.prenom},`,
       paragraphs: [
         "Votre demande d’adhésion à l’ACCA a été acceptée.",
-        "Pour finaliser votre adhésion, il vous reste à régler votre cotisation sur HelloAsso :",
+        "Pour finaliser votre adhésion, il vous reste à régler votre cotisation sur HelloAsso, la plateforme de paiement de l’association. Voici comment faire, en quelques minutes :",
       ],
+      block: stepsBlock(PAYMENT_STEPS),
       cta: { label: "Régler ma cotisation", url: env.HELLOASSO_URL },
       after: ["Dès que votre cotisation sera reçue, vous recevrez votre carte de membre numérique."],
     }),

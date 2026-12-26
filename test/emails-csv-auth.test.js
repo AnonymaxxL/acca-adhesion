@@ -45,6 +45,27 @@ test("l'e-mail d'acceptation a un bouton vers HelloAsso", () => {
   assert.match(mail.html, /Régler ma cotisation/);
 });
 
+test("l'e-mail d'acceptation guide le paiement HelloAsso, contribution comprise", () => {
+  const mail = acceptanceEmail({ prenom: "A" }, env);
+  // Version texte : 5 étapes numérotées, sans les ** de mise en forme.
+  for (const n of [1, 2, 3, 4, 5]) assert.match(mail.text, new RegExp(`^${n}\\. `, "m"));
+  assert.doesNotMatch(mail.text, /\*\*/);
+  // Les espaces insécables (guillemets, euros) sont ramenés à des espaces pour les vérifications.
+  const t = mail.text.replace(/\u00a0/g, " ");
+  assert.match(t, /5 € par mois ou 60 € par an/);
+  assert.match(t, /cliquez sur « Modifier ma contribution »/);
+  assert.match(t, /tapez 0 dans la case « votre soutien »/);
+  assert.match(t, /« À régler aujourd’hui » est bien de 5 € ou de 60 €/);
+  assert.match(mail.text, /«\u00a0Suivant\u00a0»/);
+  // Le guide vient avant le bouton de paiement.
+  assert.ok(mail.text.indexOf("4. Important") < mail.text.indexOf("Régler ma cotisation :"));
+  // Version HTML : libellés en gras, étape importante encadrée.
+  assert.match(mail.html, /<strong style="color:#17323a;">«\u00a0Modifier ma contribution\u00a0»<\/strong>/);
+  assert.match(mail.html, /⚠ Important : la contribution à HelloAsso/);
+  assert.match(mail.html, /border:2px solid #d3ad58/);
+  assert.ok(mail.html.indexOf("Important : la contribution") < mail.html.indexOf(">Régler ma cotisation<"));
+});
+
 test("l'e-mail de refus contient le motif", () => {
   assert.match(refusalEmail({ prenom: "A", motif_refus: "Dossier incomplet" }, env).text, /Motif : Dossier incomplet/);
 });

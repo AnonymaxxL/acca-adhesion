@@ -95,7 +95,7 @@ Si un e-mail arrive dans les indésirables, clique sur « Non spam » et ajoute 
 
 ### La carte de membre
 
-1. Quand une demande est acceptée, le candidat reçoit le lien HelloAsso pour payer sa cotisation.
+1. Quand une demande est acceptée, le candidat reçoit le lien HelloAsso pour payer sa cotisation, avec un guide en 5 étapes. Le guide insiste sur le récapitulatif HelloAsso : une « contribution au fonctionnement de HelloAsso » y est ajoutée par défaut, et le candidat peut la mettre à 0 € avec « Modifier ma contribution ». Le texte du guide se trouve dans `src/emails.js` (`PAYMENT_STEPS`).
 2. Quand HelloAsso prévient que le paiement est reçu, l'admin clique sur **« Envoyer la carte »** (dans la liste, sous « Accepté ») ou sur **« Cotisation reçue : envoyer la carte »** (dans la fiche). Il confirme que la cotisation est réglée.
 3. Le membre reçoit un e-mail avec sa carte numérique : son nom, son **numéro de membre** (ACCA-0001, ACCA-0002…) et sa date d'adhésion, plus un bouton « Afficher ma carte ».
 4. La page de la carte affiche un **QR code**. Scanné avec n'importe quel téléphone, il ouvre cette même page sur le site de l'ACCA, qui indique en direct **« Membre de l'ACCA »** ou **« Carte non valide »**. Une capture d'écran trafiquée ne trompe donc personne. La carte peut aussi être imprimée au format carte bancaire, ou enregistrée en PDF.
