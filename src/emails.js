@@ -1,6 +1,7 @@
 // E-mails de l'ACCA : même schéma que Joxial (API Brevo, version texte + HTML sobre).
 
 import { escapeHtml, parisDateTime } from "./http.js";
+import { noteBrevoResponse } from "./sante.js";
 
 const BREVO_API_URL = "https://api.brevo.com/v3/smtp/email";
 const ASSOCIATION = "Association Congolaise de la Côte d’Azur (ACCA)";
@@ -185,8 +186,10 @@ export async function sendEmail(env, to, message) {
   });
   if (!response.ok) {
     const detail = await response.text().catch(() => "");
+    await noteBrevoResponse(env, response.status, detail);
     throw new Error(`Brevo a répondu ${response.status} ${detail}`.trim());
   }
+  await noteBrevoResponse(env, response.status);
   return "brevo";
 }
 

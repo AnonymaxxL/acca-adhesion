@@ -176,10 +176,16 @@
   font-size: .9rem;
 }
 
+.mail-alert { justify-content: space-between; align-items: center; }
+.mail-alert p + p { margin-top: 6px; }
+.mail-alert-help { font-weight: 400; font-size: .9rem; }
+.mail-alert .btn { flex-shrink: 0; }
+
 .narrow-dialog { width: min(480px, calc(100vw - 24px)); }
 .narrow-dialog .field { margin-top: 14px; }
 
 @media (max-width: 639px) {
   .admin-session { flex-wrap: wrap; }
   .link-copy { flex-direction: column; }
+  .mail-alert { flex-direction: column; align-items: stretch; }
 }

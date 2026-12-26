@@ -89,6 +89,15 @@
     <section id="appView" hidden aria-labelledby="listTitle">
       <h1 id="listTitle" class="admin-title">Demandes</h1>
 
+      <div class="notice notice-error mail-alert" id="mailAlert" role="alert" hidden>
+        <div>
+          <p><strong>Les e-mails ne partent plus.</strong> <span id="mailAlertText"></span></p>
+          <p class="mail-alert-help">Les demandes continuent d'être enregistrées. Une fois le problème réglé, ouvrez les demandes marquées « ⚠ À vérifier » et utilisez « Renvoyer ».</p>
+          <p class="mail-alert-help" id="mailAlertDate"></p>
+        </div>
+        <button type="button" class="btn btn-secondary" id="mailAlertCheck">Vérifier maintenant</button>
+      </div>
+
       <p class="notice notice-demo" id="testBanner" hidden>
         Mode test : aucun e-mail n'est réellement envoyé (clé Brevo absente). Les e-mails s'affichent dans le terminal.
       </p>

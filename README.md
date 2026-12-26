@@ -23,6 +23,8 @@ Elle n'est écrite qu'à un seul endroit : `ACCA_EMAIL` dans `wrangler.toml`. Le
 
 Il faut Node.js (déjà installé).
 
+> Sous Windows, si le terminal PowerShell affiche « l'exécution de scripts est désactivée », écris `npm.cmd` au lieu de `npm` et `npx.cmd` au lieu de `npx`. Ou bien autorise les scripts une fois pour toutes : `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`.
+
 ```bash
 npm install
 npm run db:local
@@ -46,7 +48,7 @@ C'est le même principe que pour Joxial : une adresse Gmail comme expéditeur, s
    - nom : `Association Congolaise de la Côte d’Azur (ACCA)` ;
    - adresse : `contact.acca01@gmail.com`.
    Brevo envoie un code ou un lien de confirmation dans la boîte Gmail : valide-le.
-3. Crée une clé API (rubrique « SMTP & API », onglet « Clés API »).
+3. Crée une clé API (rubrique « SMTP & API », onglet « Clés API ») : choisis « Restricted », donne seulement **Transactional email : All**, et pas d'expiration.
 4. Copie le fichier `.dev.vars.example` sous le nom `.dev.vars` et colles-y la clé. **Ce fichier ne doit jamais être partagé** (il est ignoré par git).
 5. Relance `npm run dev`, puis envoie des demandes avec des adresses de test chez **Gmail, Outlook et Yahoo**.
 
@@ -77,6 +79,10 @@ Si un e-mail arrive dans les indésirables, clique sur « Non spam » et ajoute 
    npm run admin:creer -- --email secretaire@exemple.fr --nom "Prénom Nom" --en-ligne
    ```
    Les autres membres du Comité s'ajoutent ensuite depuis l'espace admin, bouton « Équipe ». Plus besoin du terminal.
+5. Dans Brevo, Settings > Security : désactive le blocage des adresses IP inconnues (les serveurs de Cloudflare changent d'adresse).
+6. Envoie une demande de test avec ta propre adresse et vérifie que l'accusé de réception arrive.
+
+**Passer la main** : celui qui a créé le premier compte invite le président avec « Équipe ». Le président reçoit un lien et choisit lui-même son mot de passe. Une fois connecté, il peut retirer le compte de celui qui l'a invité (personne ne peut retirer son propre compte : il reste donc toujours au moins un admin).
 
 ## 4. L'espace admin
 
@@ -93,9 +99,24 @@ Chaque nuit (vers 4 h ou 5 h, heure de Paris), le site fait le ménage tout seul
 
 - les demandes **refusées depuis plus d'un an** sont supprimées (comme annoncé dans la politique de confidentialité) ;
 - les sessions et liens expirés sont effacés ;
-- les traces anti-robots de plus de 24 heures sont effacées.
+- les traces anti-robots de plus de 24 heures sont effacées ;
+- Brevo est interrogé (simple lecture, aucun e-mail envoyé) pour vérifier que la clé fonctionne toujours.
 
 Les demandes acceptées et en attente ne sont jamais supprimées automatiquement.
+
+## Si les e-mails ne partent plus
+
+Si Brevo refuse la clé (supprimée, expirée) ou bloque le site, **un bandeau rouge s'affiche en haut de l'espace admin**. Il apparaît après la vérification de nuit, ou dès le premier envoi refusé. Les demandes, elles, continuent d'être enregistrées.
+
+- **« Brevo bloque les envois du site… adresses IP »** : dans Brevo, Settings > Security, désactive le blocage des adresses IP inconnues. Les serveurs de Cloudflare changent d'adresse, ils ne peuvent pas être autorisés un par un.
+- **« Brevo refuse la clé API »** : crée une nouvelle clé dans Brevo (comme à l'étape 2), puis enregistre-la en ligne :
+  ```bash
+  npx wrangler secret put BREVO_API_KEY
+  ```
+  Colle la clé quand c'est demandé. Pense aussi à la mettre dans `.dev.vars` sur ton PC.
+- **« La clé Brevo n'a pas le droit… »** : dans Brevo, donne à la clé la permission « Transactional email : All ».
+
+Ensuite, clique sur **« Vérifier maintenant »** dans le bandeau : il disparaît si tout est réglé. Ouvre enfin les demandes marquées « ⚠ À vérifier » et clique sur « Renvoyer ».
 
 ## Les pages du site
 

@@ -116,8 +116,29 @@
     showView("appView");
     $("adminName").textContent = me.nom;
     $("testBanner").hidden = !me.modeTest;
+    showMailAlert(me.alerteEmail);
     loadList();
   }
+
+  /* ---------- Alerte : Brevo refuse d'envoyer les e-mails ---------- */
+  function showMailAlert(alert, extra) {
+    $("mailAlert").hidden = !alert;
+    if (!alert) return;
+    $("mailAlertText").textContent = alert.message;
+    $("mailAlertDate").textContent = extra || "Dernière vérification : " + formatDateTime(alert.verifieLe) + ".";
+  }
+
+  $("mailAlertCheck").addEventListener("click", () =>
+    busy($("mailAlert"), async () => {
+      try {
+        const result = await api("/brevo/verifier", { method: "POST" });
+        // Panne passagère de Brevo : l'alerte reste, avec la raison.
+        showMailAlert(result.alerteEmail, result.resultat.ok === null ? result.resultat.message : "");
+      } catch (error) {
+        showMailAlert({ message: $("mailAlertText").textContent }, error.message);
+      }
+    })
+  );
 
   $("loginForm").addEventListener("submit", (e) => {
     e.preventDefault();

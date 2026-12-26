@@ -14,6 +14,7 @@ import {
   setPasswordWithLink,
 } from "./equipe.js";
 import { fail, isSameOrigin, json, readJson } from "./http.js";
+import { brevoAlert, checkBrevo } from "./sante.js";
 import { parisToday } from "./validation.js";
 
 const LIST_COLUMNS =
@@ -40,7 +41,18 @@ export async function handleAdmin(request, env, url) {
   if (!admin) return fail(401, "unauthenticated", "Connectez-vous pour continuer.");
 
   if (path === "/moi" && method === "GET") {
-    return json({ ok: true, id: admin.id, nom: admin.nom, email: admin.email, modeTest: isTestMode(env) });
+    return json({
+      ok: true,
+      id: admin.id,
+      nom: admin.nom,
+      email: admin.email,
+      modeTest: isTestMode(env),
+      alerteEmail: await brevoAlert(env),
+    });
+  }
+  if (path === "/brevo/verifier" && method === "POST") {
+    const resultat = await checkBrevo(env);
+    return json({ ok: true, resultat, alerteEmail: await brevoAlert(env) });
   }
   if (path === "/compte/mot-de-passe" && method === "POST") return changePassword(request, env, admin);
 
