@@ -222,7 +222,7 @@
         $("linkPassword").value = "";
         $("linkConfirm").value = "";
         $("loginEmail").value = result.email;
-        showLogin("Mot de passe enregistré. Vous pouvez maintenant vous connecter.");
+        showLogin("Mot de passe enregistré.");
       } catch (error) {
         showError($("linkError"), error);
       }
@@ -296,7 +296,6 @@
         send.className = "btn btn-secondary btn-mini";
         send.dataset.cardFor = d.id;
         send.textContent = "Envoyer la carte";
-        send.title = "À faire une fois la cotisation reçue sur HelloAsso";
         status.append(send);
       }
 
@@ -339,10 +338,7 @@
   }
 
   function confirmCard(d) {
-    return confirm(
-      "Confirmez-vous que " + d.prenom + " " + d.nom + " a réglé sa cotisation ?\n" +
-        "Sa carte de membre numérique va lui être envoyée par e-mail."
-    );
+    return confirm("Cotisation de " + d.prenom + " " + d.nom + " reçue ?\nSa carte lui sera envoyée par e-mail.");
   }
 
   // Message après l'envoi : la carte est créée même si l'e-mail n'est pas parti.
@@ -350,7 +346,7 @@
     const c = demande.carte;
     const name = demande.prenom + " " + demande.nom;
     return /^Échec/.test(c.envoi)
-      ? "Carte " + c.code + " créée, mais l'e-mail n'est pas parti. Ouvrez la demande de " + name + " pour la renvoyer ou copier son lien."
+      ? "Carte " + c.code + " créée, mais l'e-mail n'est pas parti."
       : "Carte " + c.code + " envoyée à " + name + ".";
   }
 
@@ -372,8 +368,8 @@
 
   function cardState(d) {
     const c = d.carte;
-    if (!c.active) return "Désactivée le " + formatDateTime(c.desactivee_le) + " : la carte affiche « Carte non valide ».";
-    if (d.statut !== "Accepté") return "Non valide tant que la demande n'est pas acceptée.";
+    if (!c.active) return "Désactivée le " + formatDateTime(c.desactivee_le);
+    if (d.statut !== "Accepté") return "Non valide";
     return "Active";
   }
 
@@ -464,7 +460,7 @@
     } else if (d.statut === "Accepté") {
       groups.push({
         title: "Carte de membre",
-        rows: [["Cotisation", "Pas encore confirmée. Dès que le paiement HelloAsso est reçu, cliquez sur « Cotisation reçue : envoyer la carte »."]],
+        rows: [["Cotisation", "Pas encore reçue"]],
       });
     }
 
@@ -505,7 +501,7 @@
     if (d.statut === "En attente") {
       box.append(
         actionButton("Accepter", "btn btn-primary", () => {
-          if (confirm("Accepter la demande de " + name + " ?\nUn e-mail avec le lien de paiement HelloAsso lui sera envoyé.")) {
+          if (confirm("Accepter la demande de " + name + " ?\nUn e-mail lui sera envoyé.")) {
             act("/decision", { statut: "Accepté" });
           }
         }),
@@ -539,8 +535,8 @@
       }
       box.append(
         actionButton("Remettre en attente", "btn btn-secondary", () => {
-          const warning = c ? "\nSa carte de membre ne sera plus valide tant que la demande ne sera pas de nouveau acceptée." : "";
-          if (confirm("Remettre la demande de " + name + " en attente ?\nAucun e-mail n'est envoyé." + warning)) {
+          const warning = c ? "\nSa carte ne sera plus valide." : "";
+          if (confirm("Remettre la demande de " + name + " en attente ?" + warning)) {
             act("/decision", { statut: "En attente" });
           }
         })
@@ -571,13 +567,7 @@
     if (d.carte && d.carte.active) {
       box.append(
         actionButton("Désactiver la carte", "link-btn link-danger", () => {
-          if (
-            confirm(
-              "Désactiver la carte de membre de " + name + " ?\n" +
-                "À faire en cas de radiation (par exemple 6 mois de cotisation impayée). " +
-                "La carte affichera « Carte non valide ». Vous pourrez la réactiver."
-            )
-          ) {
+          if (confirm("Désactiver la carte de " + name + " ?")) {
             act("/carte/etat", { active: false });
           }
         })
@@ -585,8 +575,8 @@
     }
     box.append(
       actionButton("Supprimer la demande", "link-btn link-danger", async () => {
-        const card = d.carte ? "\nSa carte de membre " + d.carte.code + " sera aussi supprimée." : "";
-        if (!confirm("Supprimer définitivement la demande de " + name + " ?\nCette action est irréversible." + card)) return;
+        const card = d.carte ? "\nSa carte " + d.carte.code + " sera aussi supprimée." : "";
+        if (!confirm("Supprimer définitivement la demande de " + name + " ?" + card)) return;
         try {
           await api("/demandes/" + d.id, { method: "DELETE" });
           $("detail").close();
@@ -615,7 +605,7 @@
   $("confirmRefuse").addEventListener("click", () => {
     const motif = $("motif").value.trim();
     if (!motif) {
-      showError($("detailError"), new Error("Indiquez le motif du refus : il sera envoyé au candidat."));
+      showError($("detailError"), new Error("Indiquez le motif du refus."));
       $("motif").focus();
       return;
     }
@@ -630,11 +620,11 @@
   function showLink(result, name) {
     let text;
     if (result.envoye && result.modeTest) {
-      text = "Mode test : l'e-mail pour " + name + " s'affiche dans le terminal. Vous pouvez aussi lui transmettre ce lien :";
+      text = "Mode test : e-mail non envoyé.";
     } else if (result.envoye) {
-      text = "E-mail envoyé à " + name + ". S'il ne le reçoit pas, transmettez-lui ce lien vous-même (WhatsApp, SMS…) :";
+      text = "E-mail envoyé à " + name + ".";
     } else {
-      text = "L'e-mail n'a pas pu partir. Transmettez ce lien à " + name + " vous-même (WhatsApp, SMS…) :";
+      text = "L'e-mail n'a pas pu partir.";
     }
     $("teamLinkText").textContent = text;
     $("teamLink").value = result.lien;
@@ -739,11 +729,11 @@
       link.textContent = data.lien;
     } else {
       link.removeAttribute("href");
-      link.textContent = "Aucun lien pour le moment : les e-mails d'acceptation attendent un lien.";
+      link.textContent = "Aucun lien";
     }
     $("payInfo").textContent = data.parDefaut
-      ? "Lien d'origine du site."
-      : "Changé le " + formatDateTime(data.modifieLe) + " par " + data.modifiePar + ".";
+      ? ""
+      : "Changé le " + formatDateTime(data.modifieLe) + " par " + data.modifiePar;
   }
 
   $("payBtn").addEventListener("click", async () => {
@@ -771,10 +761,7 @@
         const data = await api("/reglages/helloasso", { method: "POST", body: { lien: $("payLink").value } });
         showPayLink(data);
         $("payForm").reset();
-        showMessage(
-          $("payDone"),
-          "Lien enregistré : les prochains e-mails d'acceptation contiendront ce lien. Cliquez dessus pour vérifier qu'il ouvre bien le choix de la formule."
-        );
+        showMessage($("payDone"), "Lien enregistré.");
       } catch (error) {
         showError($("payError"), error);
       }

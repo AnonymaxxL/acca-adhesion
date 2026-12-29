@@ -93,7 +93,7 @@ export async function setPasswordWithLink(request, env) {
     return fail(
       400,
       "invalid_link",
-      "Ce lien n'est plus valable (déjà utilisé ou expiré). Demandez-en un nouveau avec « Mot de passe oublié »."
+      "Ce lien n'est plus valable."
     );
   }
 

@@ -30,24 +30,21 @@ export function cleanHelloassoUrl(value, defaultUrl = "") {
   try {
     url = new URL(text);
   } catch {
-    return { error: "Ce n'est pas un lien valide. Copiez-le depuis la barre d'adresse de la page HelloAsso." };
+    return { error: "Ce lien n'est pas valide." };
   }
   if (url.protocol !== "https:" || (url.hostname !== "www.helloasso.com" && url.hostname !== "helloasso.com")) {
-    return { error: "Le lien doit être une page HelloAsso (il commence par https://www.helloasso.com/)." };
+    return { error: "Ce lien n'est pas une page HelloAsso." };
   }
 
   const match = CAMPAIGN_PATH.exec(url.pathname);
   if (!match) {
-    return {
-      error:
-        "Ce lien n'est pas celui d'une campagne d'adhésion. Ouvrez la campagne de la saison sur HelloAsso : son adresse contient « /adhesions/ ».",
-    };
+    return { error: "Ce lien n'est pas celui d'une campagne d'adhésion HelloAsso." };
   }
 
   const [, association, campaign] = match;
   const expected = associationOf(defaultUrl);
   if (expected && association !== expected) {
-    return { error: `Ce lien est celui d'une autre association. Le lien de l'ACCA contient « ${expected} ».` };
+    return { error: "Ce lien est celui d'une autre association." };
   }
 
   return { url: `https://www.helloasso.com/associations/${association}/adhesions/${campaign}/widget` };

@@ -230,7 +230,7 @@ export async function decide(env, admin, id, body) {
   if (!STATUTS.includes(statut)) return fail(400, "invalid", "Statut inconnu.");
   const motif = cleanText(body.motif ?? "", 1000);
   if (statut === "Refusé" && !motif) {
-    return fail(400, "invalid", "Indiquez le motif du refus : il sera envoyé au candidat.");
+    return fail(400, "invalid", "Indiquez le motif du refus.");
   }
 
   const demande = await getDemande(env, id);

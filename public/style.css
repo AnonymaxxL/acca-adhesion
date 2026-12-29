@@ -405,8 +405,6 @@ textarea:focus-visible {
 /* ---------- Icônes : bibliothèque SVG cachée ---------- */
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 /* ---------- Conseil après l'envoi ---------- */
-.success .success-tip { max-width: 52ch; margin: 18px auto 0; text-align: left; }
-.success-tip a { color: inherit; }
 
 /* ---------- Pied de page ---------- */
 .site-footer {

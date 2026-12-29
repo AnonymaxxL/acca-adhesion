@@ -85,8 +85,6 @@ export function confirmationEmail(demande, env) {
       greeting: `Bonjour ${demande.prenom},`,
       paragraphs: [
         "Nous avons bien reçu votre demande d’adhésion à l’ACCA. Le secrétariat vous répondra sous 72 heures.",
-        `Pour être sûr(e) de recevoir notre réponse, ajoutez l’adresse ${env.ACCA_EMAIL} à vos contacts. ` +
-          "Pensez aussi à regarder dans vos courriers indésirables (spam).",
       ],
     }),
   };
@@ -206,7 +204,6 @@ export function acceptanceEmail(demande, env, lien = env.HELLOASSO_URL) {
       ],
       block: stepsBlock(PAYMENT_STEPS),
       cta: { label: "Régler ma cotisation", url: lien },
-      after: ["Dès que votre cotisation sera reçue, vous recevrez votre carte de membre numérique."],
     }),
   };
 }
@@ -216,22 +213,36 @@ export function memberName(demande) {
   return `${demande.prenom} ${String(demande.nom).toLocaleUpperCase("fr-FR")}`;
 }
 
-// carte : { code: "ACCA-0001", lien, depuis: "26/12/2026" }
+// carte : { code: "ACCA-0001", lien, depuis: "26/12/2026", logo: adresse du logo (facultatif) }
 export function cardEmail(demande, carte, env) {
   const name = memberName(demande);
   const label = (value) =>
-    `<span style="display:block;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#cfe3e1;">${value}</span>`;
+    `<span style="display:block;font-size:10px;font-weight:bold;letter-spacing:0.08em;text-transform:uppercase;color:#617477;">${value}</span>`;
   const value = (text, size) =>
-    `<span style="display:block;margin:2px 0 12px;font-size:${size}px;font-weight:bold;color:#ffffff;">${escapeHtml(text)}</span>`;
-  const html = `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:4px 0 22px;max-width:420px;background-color:#176b70;border-radius:14px;border-bottom:5px solid #d3ad58;">
+    `<span style="display:block;margin:1px 0 10px;font-size:${size}px;font-weight:bold;color:#17323a;">${escapeHtml(text)}</span>`;
+  const logo = carte.logo
+    ? `<img src="${escapeHtml(carte.logo)}" width="86" height="44" alt="ACCA" style="display:block;border:0;">`
+    : '<span style="font-size:18px;font-weight:800;letter-spacing:0.08em;color:#1f7a3f;">A.C.C.A</span>';
+  const html = `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:4px 0 22px;max-width:440px;background-color:#ffffff;border:1px solid #dce7e4;border-radius:14px;">
             <tr>
-              <td style="padding:18px 22px 6px;">
-                <span style="display:block;font-size:13px;font-weight:bold;letter-spacing:0.12em;color:#d3ad58;">A.C.C.A · CARTE DE MEMBRE</span>
-                <span style="display:block;margin-bottom:14px;font-size:12px;color:#cfe3e1;">Association Congolaise de la Côte d’Azur</span>
-                ${label("Membre")}${value(name, 20)}
-                ${label("N° de membre")}${value(carte.code, 16)}
-                ${label("Membre depuis le")}${value(carte.depuis, 16)}
+              <td style="padding:12px 20px 9px;border-bottom:3px solid #d3ad58;">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                  <tr>
+                    <td style="vertical-align:middle;">${logo}</td>
+                    <td style="vertical-align:middle;text-align:right;font-size:11px;font-weight:bold;letter-spacing:0.12em;text-transform:uppercase;color:#176b70;">Carte de membre</td>
+                  </tr>
+                </table>
               </td>
+            </tr>
+            <tr>
+              <td style="padding:14px 20px 4px;">
+                ${label("Membre")}${value(name, 19)}
+                ${label("N° de membre")}${value(carte.code, 15)}
+                ${label("Membre depuis le")}${value(carte.depuis, 15)}
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:6px 20px;background-color:#176b70;border-radius:0 0 13px 13px;font-size:11px;color:#ffffff;">Association Congolaise de la Côte d’Azur · Nice</td>
             </tr>
           </table>`;
   const text = `Carte de membre n° ${carte.code}\n${name}\nMembre depuis le ${carte.depuis}`;
@@ -247,10 +258,6 @@ export function cardEmail(demande, carte, env) {
       ],
       block: { text, html },
       cta: { label: "Afficher ma carte", url: carte.lien },
-      after: [
-        "Sur la page de votre carte, un QR code permet de vérifier que vous êtes membre, par exemple lors des activités de l’association. Vous pouvez aussi l’imprimer ou l’enregistrer en PDF.",
-        "Gardez cet e-mail : le lien ouvre votre carte à tout moment. Il vous est personnel.",
-      ],
     }),
   };
 }

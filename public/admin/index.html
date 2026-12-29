@@ -51,7 +51,6 @@
     <!-- Mot de passe oublié -->
     <section id="forgotView" class="narrow" hidden aria-labelledby="forgotTitle">
       <h1 id="forgotTitle">Mot de passe oublié</h1>
-      <p class="step-intro">Indiquez l'adresse de votre compte : vous recevrez un lien pour choisir un nouveau mot de passe.</p>
       <form id="forgotForm" novalidate>
         <div class="field">
           <label for="forgotEmail">Adresse e-mail</label>
@@ -69,7 +68,6 @@
     <!-- Choix du mot de passe depuis un lien reçu par e-mail -->
     <section id="linkView" class="narrow" hidden aria-labelledby="linkTitle">
       <h1 id="linkTitle">Choisir votre mot de passe</h1>
-      <p class="step-intro">Au moins 10 caractères. Une phrase courte que vous retenez facilement est un bon choix.</p>
       <form id="linkForm" novalidate>
         <div class="field">
           <label for="linkPassword">Nouveau mot de passe</label>
@@ -93,15 +91,12 @@
       <div class="notice notice-error mail-alert" id="mailAlert" role="alert" hidden>
         <div>
           <p><strong>Les e-mails ne partent plus.</strong> <span id="mailAlertText"></span></p>
-          <p class="mail-alert-help">Les demandes continuent d'être enregistrées. Une fois le problème réglé, ouvrez les demandes marquées « ⚠ À vérifier » et utilisez « Renvoyer ».</p>
           <p class="mail-alert-help" id="mailAlertDate"></p>
         </div>
         <button type="button" class="btn btn-secondary" id="mailAlertCheck">Vérifier maintenant</button>
       </div>
 
-      <p class="notice notice-demo" id="testBanner" hidden>
-        Mode test : aucun e-mail n'est réellement envoyé (clé Brevo absente). Les e-mails s'affichent dans le terminal.
-      </p>
+      <p class="notice notice-demo" id="testBanner" hidden>Mode test : aucun e-mail n'est envoyé.</p>
 
       <div class="toolbar">
         <div class="tabs" id="tabs" role="group" aria-label="Filtrer par statut">
@@ -150,7 +145,6 @@
 
     <div id="refuseBox" class="refuse-box" hidden>
       <label for="motif">Motif du refus <span class="req" aria-hidden="true">*</span></label>
-      <p class="field-hint">Ce texte est envoyé tel quel au candidat.</p>
       <textarea id="motif" rows="3" maxlength="1000"></textarea>
       <div class="actions">
         <button type="button" class="btn btn-secondary" id="cancelRefuse">Annuler</button>
@@ -167,7 +161,6 @@
       <h2 id="teamTitle">Équipe</h2>
       <button type="button" class="link-btn" data-close>Fermer</button>
     </div>
-    <p class="field-hint">Chaque personne de l'équipe a son propre compte et peut consulter et traiter les demandes.</p>
     <ul class="team-list" id="teamList"></ul>
 
     <p class="notice notice-error" id="teamError" role="alert" hidden></p>
@@ -191,7 +184,6 @@
           <input id="teamEmail" type="email" autocomplete="off" required>
         </div>
       </div>
-      <p class="field-hint">Elle reçoit un e-mail avec un lien pour choisir son mot de passe (valable 3 jours).</p>
       <div class="actions actions-end">
         <button type="submit" class="btn btn-primary">Envoyer l'invitation</button>
       </div>
@@ -204,10 +196,8 @@
       <h2 id="payTitle">Lien de paiement</h2>
       <button type="button" class="link-btn" data-close>Fermer</button>
     </div>
-    <p class="field-hint">Ce lien HelloAsso est envoyé aux candidats acceptés pour régler leur cotisation. Il change à chaque saison : dès que la nouvelle campagne d'adhésion est ouverte sur HelloAsso, collez son lien ici.</p>
-
     <div class="pay-current">
-      <p class="pay-label">Lien envoyé en ce moment</p>
+      <p class="pay-label">Lien actuel</p>
       <a id="payCurrent" target="_blank" rel="noopener"></a>
       <p class="pay-info" id="payInfo"></p>
     </div>
@@ -216,7 +206,6 @@
       <div class="field">
         <label for="payLink">Nouveau lien</label>
         <input id="payLink" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.helloasso.com/associations/…" required>
-        <p class="field-hint">Sur HelloAsso, ouvrez la campagne d'adhésion de la saison et copiez l'adresse de la page. Le site ajoute lui-même « /widget » à la fin : le lien ouvrira directement le choix de la formule.</p>
       </div>
       <p class="notice notice-error" id="payError" role="alert" hidden></p>
       <p class="notice" id="payDone" role="status" hidden></p>
@@ -238,7 +227,7 @@
         <input id="currentPassword" type="password" autocomplete="current-password" required>
       </div>
       <div class="field">
-        <label for="newPassword">Nouveau mot de passe (10 caractères minimum)</label>
+        <label for="newPassword">Nouveau mot de passe</label>
         <input id="newPassword" type="password" autocomplete="new-password" minlength="10" required>
       </div>
       <div class="field">
@@ -246,7 +235,7 @@
         <input id="confirmPassword" type="password" autocomplete="new-password" minlength="10" required>
       </div>
       <p class="notice notice-error" id="accountError" role="alert" hidden></p>
-      <p class="notice" id="accountDone" role="status" hidden>Mot de passe changé. Vos autres appareils ont été déconnectés.</p>
+      <p class="notice" id="accountDone" role="status" hidden>Mot de passe changé.</p>
       <div class="actions actions-end">
         <button type="submit" class="btn btn-primary">Changer le mot de passe</button>
       </div>

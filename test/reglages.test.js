@@ -51,14 +51,14 @@ test("le lien collé est remis au format /widget", () => {
 
 test("les liens qui ne sont pas une campagne d'adhésion de l'ACCA sont refusés", () => {
   assert.match(cleanHelloassoUrl("", DEFAULT).error, /Collez le lien/);
-  assert.match(cleanHelloassoUrl("helloasso", DEFAULT).error, /pas un lien valide/);
+  assert.match(cleanHelloassoUrl("helloasso", DEFAULT).error, /n'est pas valide/);
   assert.match(cleanHelloassoUrl(`http://www.helloasso.com/associations/x/adhesions/y`, DEFAULT).error, /page HelloAsso/);
   assert.match(cleanHelloassoUrl("https://helloasso.com.exemple.fr/associations/x/adhesions/y", DEFAULT).error, /page HelloAsso/);
   assert.match(cleanHelloassoUrl(ORG, DEFAULT).error, /campagne d'adhésion/);
   assert.match(cleanHelloassoUrl(`${ORG}/formulaires/1`, DEFAULT).error, /campagne d'adhésion/);
   assert.match(
     cleanHelloassoUrl("https://www.helloasso.com/associations/autre-asso/adhesions/saison", DEFAULT).error,
-    /autre association.*association-congolaise-de-la-cote-d-azur/
+    /autre association/
   );
 });
 

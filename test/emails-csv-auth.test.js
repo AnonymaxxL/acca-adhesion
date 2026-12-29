@@ -33,7 +33,7 @@ test("l'accusé de réception reprend le texte d'origine, la signature et l'adre
   assert.match(mail.subject, /Confirmation de réception/);
   assert.match(mail.text, /^Bonjour Aïcha,/);
   assert.match(mail.text, /72 heures/);
-  assert.match(mail.text, /ajoutez l’adresse contact\.acca01@gmail\.com à vos contacts/);
+  assert.doesNotMatch(mail.text, /vos contacts|indésirables/);
   assert.match(mail.text, /Le secrétariat de l'ACCA\nAssociation Congolaise de la Côte d’Azur \(ACCA\)\ncontact\.acca01@gmail\.com$/);
   assert.match(mail.html, /^<!DOCTYPE html>/);
 });

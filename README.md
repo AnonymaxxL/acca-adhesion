@@ -100,6 +100,7 @@ Si un e-mail arrive dans les indésirables, clique sur « Non spam » et ajoute 
 2. Quand HelloAsso prévient que le paiement est reçu, l'admin clique sur **« Envoyer la carte »** (dans la liste, sous « Accepté ») ou sur **« Cotisation reçue : envoyer la carte »** (dans la fiche). Il confirme que la cotisation est réglée.
 3. Le membre reçoit un e-mail avec sa carte numérique : son nom, son **numéro de membre** (ACCA-0001, ACCA-0002…) et sa date d'adhésion, plus un bouton « Afficher ma carte ».
 4. La page de la carte affiche un **QR code**. Scanné avec n'importe quel téléphone, il ouvre cette même page sur le site de l'ACCA, qui indique en direct **« Membre de l'ACCA »** ou **« Carte non valide »**. Une capture d'écran trafiquée ne trompe donc personne. La carte peut aussi être imprimée au format carte bancaire, ou enregistrée en PDF.
+5. **Photo facultative** : le lien de l'e-mail se termine par `#cle=…`. Avec ce lien, le membre voit un cadre « + Photo » sur sa carte et peut ajouter, changer ou retirer sa photo (recadrée et réduite dans le navigateur, 450 × 600, gardée dans la base). Le QR code ne contient pas cette clé : quelqu'un qui scanne la carte voit la photo, mais ne peut pas la changer. « Voir la carte » et « Copier le lien de la carte » (espace admin) donnent le lien avec la clé : l'admin peut ainsi mettre la photo pour un membre qui la lui envoie. Sans photo, la carte s'affiche simplement sans cadre.
 
 La carte n'a pas de date de fin : elle reste valable tant que la personne est membre.
 
@@ -144,7 +145,7 @@ Ensuite, clique sur **« Vérifier maintenant »** dans le bandeau : il dispara�
 | `/mentions-legales` | Les mentions légales |
 | `/statuts.pdf` | Les statuts de l'ACCA |
 | `/admin/` | L'espace admin |
-| `/carte/<lien personnel>` | La carte de membre d'un adhérent (lien envoyé par e-mail, aussi dans le QR code) |
+| `/carte/<lien personnel>` | La carte de membre d'un adhérent (lien envoyé par e-mail, aussi dans le QR code) ; `/photo` à la suite : sa photo |
 
 ## Réglages
 

@@ -1,7 +1,7 @@
 // Point d'entrée du site de l'ACCA sur Cloudflare Workers.
 
 import { handleAdmin } from "./admin.js";
-import { CARD_PATH, cardPage } from "./cartes.js";
+import { CARD_PATH, PHOTO_PATH, cardPage, cardPhoto } from "./cartes.js";
 import { formIsOpen, submitApplication } from "./demandes.js";
 import { escapeHtml, fail, withSecurityHeaders } from "./http.js";
 import { dailyMaintenance } from "./maintenance.js";
@@ -40,6 +40,8 @@ async function route(request, env, ctx) {
 
   const card = CARD_PATH.exec(path);
   if (card && request.method === "GET") return cardPage(env, card[1], url.origin);
+  const photo = PHOTO_PATH.exec(path);
+  if (photo) return cardPhoto(request, env, photo[1]);
 
   return env.ASSETS.fetch(request);
 }
