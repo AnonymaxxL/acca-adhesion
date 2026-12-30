@@ -214,39 +214,8 @@ export function memberName(demande) {
 }
 
 // carte : { code: "ACCA-0001", lien, depuis: "26/12/2026", logo: adresse du logo (facultatif) }
+// La carte elle-même est en pièce jointe (ajoutée à l'envoi) ; le bouton ouvre la page de l'adhérent.
 export function cardEmail(demande, carte, env) {
-  const name = memberName(demande);
-  const label = (value) =>
-    `<span style="display:block;font-size:10px;font-weight:bold;letter-spacing:0.08em;text-transform:uppercase;color:#617477;">${value}</span>`;
-  const value = (text, size) =>
-    `<span style="display:block;margin:1px 0 10px;font-size:${size}px;font-weight:bold;color:#17323a;">${escapeHtml(text)}</span>`;
-  const logo = carte.logo
-    ? `<img src="${escapeHtml(carte.logo)}" width="86" height="44" alt="ACCA" style="display:block;border:0;">`
-    : '<span style="font-size:18px;font-weight:800;letter-spacing:0.08em;color:#1f7a3f;">A.C.C.A</span>';
-  const html = `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:4px 0 22px;max-width:440px;background-color:#ffffff;border:1px solid #dce7e4;border-radius:14px;">
-            <tr>
-              <td style="padding:12px 20px 9px;border-bottom:3px solid #d3ad58;">
-                <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
-                  <tr>
-                    <td style="vertical-align:middle;">${logo}</td>
-                    <td style="vertical-align:middle;text-align:right;font-size:11px;font-weight:bold;letter-spacing:0.12em;text-transform:uppercase;color:#176b70;">Carte de membre</td>
-                  </tr>
-                </table>
-              </td>
-            </tr>
-            <tr>
-              <td style="padding:14px 20px 4px;">
-                ${label("Membre")}${value(name, 19)}
-                ${label("N° de membre")}${value(carte.code, 15)}
-                ${label("Membre depuis le")}${value(carte.depuis, 15)}
-              </td>
-            </tr>
-            <tr>
-              <td style="padding:6px 20px;background-color:#176b70;border-radius:0 0 13px 13px;font-size:11px;color:#ffffff;">Association Congolaise de la Côte d’Azur · Nice</td>
-            </tr>
-          </table>`;
-  const text = `Carte de membre n° ${carte.code}\n${name}\nMembre depuis le ${carte.depuis}`;
-
   return {
     subject: "ACCA — Votre carte de membre",
     tag: "carte",
@@ -254,10 +223,9 @@ export function cardEmail(demande, carte, env) {
       greeting: `Bonjour ${demande.prenom},`,
       paragraphs: [
         "Nous avons bien reçu votre cotisation : vous êtes désormais membre de l’Association Congolaise de la Côte d’Azur. Bienvenue !",
-        "Voici votre carte de membre numérique :",
+        "Votre carte de membre est en pièce jointe ci-dessous.",
       ],
-      block: { text, html },
-      cta: { label: "Afficher ma carte", url: carte.lien },
+      cta: { label: carte.photo ? "Changer ma photo" : "Ajouter ma photo", url: carte.lien },
     }),
   };
 }
@@ -313,6 +281,9 @@ export async function sendEmail(env, to, message) {
       "\n===== E-MAIL (mode test : rien n'est envoyé) =====\n" +
         `De : ${env.MAIL_FROM_NAME} <${env.ACCA_EMAIL}>\n` +
         `À : ${to}\nObjet : ${message.subject}\n\n${message.text}\n` +
+        (message.attachments || [])
+          .map((a) => `Pièce jointe : ${a.name} (${Math.round((a.content.length * 3) / 4 / 1024)} Ko)\n`)
+          .join("") +
         "==================================================\n"
     );
     return "test";
@@ -333,6 +304,7 @@ export async function sendEmail(env, to, message) {
       textContent: message.text,
       htmlContent: message.html,
       tags: [`acca-${message.tag}`],
+      ...(message.attachments ? { attachment: message.attachments } : {}),
     }),
     signal: AbortSignal.timeout(15000),
   });

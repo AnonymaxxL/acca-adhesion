@@ -98,14 +98,14 @@ Si un e-mail arrive dans les indésirables, clique sur « Non spam » et ajoute 
 
 1. Quand une demande est acceptée, le candidat reçoit le lien HelloAsso pour payer sa cotisation, avec un guide en 5 étapes. Le guide insiste sur le récapitulatif HelloAsso : une « contribution à HelloAsso » y est ajoutée par défaut, et le candidat peut la mettre à 0 € avec « Modifier », puis « Autre montant ». Le texte du guide se trouve dans `src/emails.js` (`PAYMENT_STEPS`).
 2. Quand HelloAsso prévient que le paiement est reçu, l'admin clique sur **« Envoyer la carte »** (dans la liste, sous « Accepté ») ou sur **« Cotisation reçue : envoyer la carte »** (dans la fiche). Il confirme que la cotisation est réglée.
-3. Le membre reçoit un e-mail avec sa carte numérique : son nom, son **numéro de membre** (ACCA-0001, ACCA-0002…) et sa date d'adhésion, plus un bouton « Afficher ma carte ».
-4. La page de la carte affiche un **QR code**. Scanné avec n'importe quel téléphone, il ouvre cette même page sur le site de l'ACCA, qui indique en direct **« Membre de l'ACCA »** ou **« Carte non valide »**. Une capture d'écran trafiquée ne trompe donc personne. La carte peut aussi être imprimée au format carte bancaire, ou enregistrée en PDF.
-5. **Photo facultative** : le lien de l'e-mail se termine par `#cle=…`. Avec ce lien, le membre voit un cadre « + Photo » sur sa carte et peut ajouter, changer ou retirer sa photo (recadrée et réduite dans le navigateur, 450 × 600, gardée dans la base). Le QR code ne contient pas cette clé : quelqu'un qui scanne la carte voit la photo, mais ne peut pas la changer. « Voir la carte » et « Copier le lien de la carte » (espace admin) donnent le lien avec la clé : l'admin peut ainsi mettre la photo pour un membre qui la lui envoie. Sans photo, la carte s'affiche simplement sans cadre.
+3. Le membre reçoit un e-mail avec sa carte **en pièce jointe** : un PDF au format carte bancaire (85,6 × 54 mm, pas de page A4), avec son nom, son **numéro de membre** (ACCA-0001, ACCA-0002…), sa date d'adhésion, le QR code et sa photo s'il en a mis une. Le PDF est écrit par `src/carte-pdf.js`, sans bibliothèque ; le logo qu'il contient vient de `src/logo-pdf.js`, à refaire avec `node scripts/logo-pdf.mjs` si le logo change.
+4. Le **QR code** ouvre la page de la carte sur le site de l'ACCA, qui indique en direct **« Membre de l'ACCA »** ou **« Carte non valide »**. Une capture d'écran trafiquée ne trompe donc personne. Cette mention n'apparaît qu'à celui qui scanne : sur le lien du membre, la page montre seulement la carte.
+5. **Photo facultative** : le bouton « Ajouter ma photo » de l'e-mail ouvre la page de la carte avec un lien qui se termine par `#cle=…`. Avec ce lien, le membre voit un cadre « + Photo » sur sa carte et peut ajouter, changer ou retirer sa photo (recadrée et réduite dans le navigateur, 450 × 600, gardée dans la base), puis **« Télécharger »** sa carte à jour en PDF. Le QR code ne contient pas cette clé : quelqu'un qui scanne la carte voit la photo, mais ne peut ni la changer ni télécharger la carte. « Voir la carte » et « Copier le lien de la carte » (espace admin) donnent le lien avec la clé : l'admin peut ainsi mettre la photo pour un membre qui la lui envoie. Sans photo, la carte s'affiche simplement sans cadre.
 
 La carte n'a pas de date de fin : elle reste valable tant que la personne est membre.
 
 - **Radiation** (par exemple 6 mois de cotisation impayée, article 6 des statuts) : dans la fiche, **« Désactiver la carte »**. La carte affiche alors « Carte non valide ». « Réactiver la carte » la rend de nouveau valable.
-- **Membre qui a perdu son e-mail** : « Renvoyer la carte » (même numéro, même lien), ou « Copier le lien de la carte » pour l'envoyer par WhatsApp.
+- **Membre qui a perdu son e-mail** : « Renvoyer la carte » (même numéro, même lien, PDF à jour avec la photo), ou « Copier le lien de la carte » pour l'envoyer par WhatsApp.
 - Une demande remise en attente rend aussi la carte non valide. Une demande supprimée supprime sa carte. Un numéro de membre n'est jamais réutilisé.
 - L'export Excel indique pour chacun le numéro de membre, la date de cotisation et l'état de la carte.
 
@@ -145,7 +145,7 @@ Ensuite, clique sur **« Vérifier maintenant »** dans le bandeau : il dispara�
 | `/mentions-legales` | Les mentions légales |
 | `/statuts.pdf` | Les statuts de l'ACCA |
 | `/admin/` | L'espace admin |
-| `/carte/<lien personnel>` | La carte de membre d'un adhérent (lien envoyé par e-mail, aussi dans le QR code) ; `/photo` à la suite : sa photo |
+| `/carte/<lien personnel>` | La carte de membre d'un adhérent (lien envoyé par e-mail, aussi dans le QR code) ; `/photo` à la suite : sa photo ; `/pdf` : la carte en PDF (carte valide seulement) |
 
 ## Réglages
 

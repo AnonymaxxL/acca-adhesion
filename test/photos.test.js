@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { PHOTO_PATH, cardForAdmin, cardPage, cardPhoto, ownerUrl } from "../src/cartes.js";
-import { cardEmail } from "../src/emails.js";
+import { PDF_PATH, PHOTO_PATH, cardForAdmin, cardPage, cardPdfDownload, cardPhoto, ownerUrl } from "../src/cartes.js";
 
 const ORIGIN = "https://acca.example";
 const JETON = "j".repeat(43);
@@ -9,9 +8,9 @@ const CLE = "k".repeat(43);
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]);
 
 // Base minimale : une carte, sa demande, et la table photos.
-function fakeDb({ withPhoto = false } = {}) {
+function fakeDb({ withPhoto = false, active = 1 } = {}) {
   const photos = new Map(withPhoto ? [[1, { image: JPEG.buffer, maj_le: "2026-12-29T10:00:00.000Z" }]] : []);
-  const carte = { numero: 1, jeton: JETON, cle_photo: CLE, cotisation_le: "2026-12-26T10:00:00.000Z", active: 1 };
+  const carte = { numero: 1, jeton: JETON, cle_photo: CLE, cotisation_le: "2026-12-26T10:00:00.000Z", active };
   return {
     photos,
     prepare(sql) {
@@ -62,6 +61,11 @@ test("page de la carte : logo, et bouton photo caché tant qu'il n'y a pas de cl
   let html = await (await cardPage({ DB: fakeDb() }, JETON, ORIGIN)).text();
   assert.match(html, /<img class="member-card-logo" src="\/logo-acca-compact\.png" alt="ACCA">/);
   assert.match(html, /<button type="button" class="member-card-photo member-card-photo-add" id="photoAdd" hidden>/);
+  // État pour qui scanne le QR code ; téléchargement caché, montré à l'adhérent par carte.js (dans l'en-tête).
+  assert.match(html, /<p class="member-status member-status-ok" role="status"><strong>✓ Membre de l'ACCA<\/strong>/);
+  assert.match(html, new RegExp(`<div class="carte-actions" id="cardActions" hidden><a class="btn btn-primary" href="/carte/${JETON}/pdf" download="carte-de-membre-ACCA-0001\\.pdf">Télécharger</a>`));
+  assert.match(html, /<script src="\/carte\.js"><\/script><\/head>/);
+  assert.doesNotMatch(html, /Imprimer|printCard/);
   assert.doesNotMatch(html, /<img class="member-card-photo"/);
 
   html = await (await cardPage({ DB: fakeDb({ withPhoto: true }) }, JETON, ORIGIN)).text();
@@ -121,13 +125,19 @@ test("carte inconnue : 404", async () => {
   assert.equal(res.status, 404);
 });
 
-test("e-mail de la carte : logo de l'ACCA, sans texte d'aide", () => {
-  const mail = cardEmail(
-    { prenom: "Aïcha", nom: "Testeuse" },
-    { code: "ACCA-0001", lien: `${ORIGIN}/carte/${JETON}#cle=${CLE}`, depuis: "26/12/2026", logo: `${ORIGIN}/logo-acca-compact.png` },
-    { ACCA_EMAIL: "contact.acca01@gmail.com", MAIL_FROM_NAME: "ACCA", MAIL_SIGNATURE: "Le secrétariat de l'ACCA" }
-  );
-  assert.match(mail.html, new RegExp(`<img src="${ORIGIN}/logo-acca-compact\\.png" width="86" height="44" alt="ACCA"`));
-  assert.ok(mail.html.includes(`href="${ORIGIN}/carte/${JETON}#cle=${CLE}"`));
-  assert.doesNotMatch(mail.text, /QR code|Gardez cet e-mail/);
+test("téléchargement de la carte en PDF : carte valide seulement", async () => {
+  assert.equal(PDF_PATH.exec(`/carte/${JETON}/pdf`)[1], JETON);
+
+  const res = await cardPdfDownload({ DB: fakeDb({ withPhoto: true }) }, JETON, ORIGIN);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("content-type"), "application/pdf");
+  assert.equal(res.headers.get("content-disposition"), 'attachment; filename="carte-de-membre-ACCA-0001.pdf"');
+  assert.equal(res.headers.get("cache-control"), "no-store");
+  const pdf = new TextDecoder("latin1").decode(await res.arrayBuffer());
+  assert.match(pdf, /^%PDF-1\.4/);
+  // La photo de ce faux JPEG est illisible : la carte part quand même, sans photo.
+  assert.doesNotMatch(pdf, /\/Photo/);
+
+  assert.equal((await cardPdfDownload({ DB: fakeDb({ active: 0 }) }, JETON, ORIGIN)).status, 404);
+  assert.equal((await cardPdfDownload({ DB: fakeDb() }, "z".repeat(43), ORIGIN)).status, 404);
 });

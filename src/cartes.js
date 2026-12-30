@@ -7,15 +7,20 @@
 //
 // Photo facultative : le lien envoyé à l'adhérent se termine par « #cle=… ». Cette clé reste
 // dans le navigateur (jamais dans le QR code) et seule elle permet d'ajouter ou de retirer la photo.
+//
+// La carte elle-même part en pièce jointe (PDF au format carte bancaire) ; l'adhérent la retélécharge
+// depuis sa page, photo comprise. L'état « Membre de l'ACCA » ne s'affiche qu'à qui scanne le QR code.
 
 import { encode } from "uqr";
 import { randomToken } from "./auth.js";
+import { cardPdf, cardPdfName, toBase64 } from "./carte-pdf.js";
 import { getDemande, isUniqueViolation } from "./demandes.js";
 import { cardEmail, failureMarker, memberName, sendEmail, sentMarker } from "./emails.js";
 import { escapeHtml, fail, isSameOrigin, json, parisDate, parisDateTime } from "./http.js";
 
 export const CARD_PATH = /^\/carte\/([A-Za-z0-9_-]{20,100})$/;
 export const PHOTO_PATH = /^\/carte\/([A-Za-z0-9_-]{20,100})\/photo$/;
+export const PDF_PATH = /^\/carte\/([A-Za-z0-9_-]{20,100})\/pdf$/;
 const MAX_PHOTO_BYTES = 400_000;
 
 export function cardCode(numero) {
@@ -54,19 +59,30 @@ export function cardForAdmin(carte, origin) {
   };
 }
 
+async function getPhoto(env, numero) {
+  const row = await env.DB.prepare("SELECT image FROM photos WHERE carte_numero = ?").bind(numero).first();
+  return row ? toBytes(row.image) : null;
+}
+
+// La carte en PDF : nom, numéro, date, QR code, et la photo s'il y en a une.
+async function buildPdf(env, carte, demande, origin) {
+  return cardPdf({
+    name: memberName(demande),
+    code: cardCode(carte.numero),
+    since: parisDate(new Date(carte.cotisation_le)),
+    qrText: cardUrl(origin, carte.jeton),
+    photo: await getPhoto(env, carte.numero),
+  });
+}
+
 async function sendCard(env, demande, carte, origin) {
-  const message = cardEmail(
-    demande,
-    {
-      code: cardCode(carte.numero),
-      lien: ownerUrl(origin, carte),
-      depuis: parisDate(new Date(carte.cotisation_le)),
-      logo: `${origin}/logo-acca-compact.png`,
-    },
-    env
-  );
   let marker;
   try {
+    const photo = await getPhoto(env, carte.numero);
+    const message = cardEmail(demande, { lien: ownerUrl(origin, carte), photo: Boolean(photo) }, env);
+    message.attachments = [
+      { name: cardPdfName(cardCode(carte.numero)), content: toBase64(await buildPdf(env, carte, demande, origin)) },
+    ];
     marker = sentMarker(await sendEmail(env, demande.email, message));
   } catch (error) {
     console.error("Carte de membre non envoyée", error);
@@ -147,7 +163,8 @@ function htmlPage(title, body, status = 200) {
     '<meta name="robots" content="noindex, nofollow">' +
     `<title>${escapeHtml(title)}</title>` +
     '<link rel="icon" href="/logo-acca-compact.png">' +
-    '<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/carte.css"></head>' +
+    '<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/carte.css">' +
+    '<script src="/carte.js"></script></head>' +
     `<body class="carte-body">${body}</body></html>`;
   return new Response(html, {
     status,
@@ -160,9 +177,17 @@ function htmlPage(title, body, status = 200) {
   });
 }
 
-// GET /carte/<jeton>
-export async function cardPage(env, jeton, origin) {
-  const row = await env.DB.prepare(
+function missingPage() {
+  return htmlPage(
+    "Carte introuvable – ACCA",
+    '<main class="carte-page carte-missing"><img class="carte-missing-logo" src="/logo-acca-compact.png" alt="ACCA">' +
+      "<h1>Carte introuvable</h1></main>",
+    404
+  );
+}
+
+async function getCardByToken(env, jeton) {
+  return env.DB.prepare(
     `SELECT c.numero, c.jeton, c.cotisation_le, c.active, d.prenom, d.nom, d.statut, p.maj_le AS photo_le
      FROM cartes c JOIN demandes d ON d.id = c.demande_id
      LEFT JOIN photos p ON p.carte_numero = c.numero
@@ -170,15 +195,12 @@ export async function cardPage(env, jeton, origin) {
   )
     .bind(jeton)
     .first();
+}
 
-  if (!row) {
-    return htmlPage(
-      "Carte introuvable – ACCA",
-      '<main class="carte-page carte-missing"><img class="carte-missing-logo" src="/logo-acca-compact.png" alt="ACCA">' +
-        "<h1>Carte introuvable</h1></main>",
-      404
-    );
-  }
+// GET /carte/<jeton>
+export async function cardPage(env, jeton, origin) {
+  const row = await getCardByToken(env, jeton);
+  if (!row) return missingPage();
 
   const valid = isCardValid(row, row);
   const name = escapeHtml(memberName(row));
@@ -193,6 +215,7 @@ export async function cardPage(env, jeton, origin) {
     : '<button type="button" class="member-card-photo member-card-photo-add" id="photoAdd" hidden>' +
       '<span class="photo-plus" aria-hidden="true">+</span>Photo</button>';
 
+  // Masqué sur le lien de l'adhérent (carte.js) : seul celui qui scanne le QR code le voit.
   const status = valid
     ? `<p class="member-status member-status-ok" role="status"><strong>✓ Membre de l'ACCA</strong>` +
       `<span>Vérifiée le ${checkedAt}</span></p>`
@@ -224,12 +247,27 @@ export async function cardPage(env, jeton, origin) {
     status +
     tools +
     (valid
-      ? '<div class="carte-actions"><button type="button" class="btn btn-primary" id="printCard">Imprimer</button></div>'
+      ? `<div class="carte-actions" id="cardActions" hidden><a class="btn btn-primary" href="/carte/${row.jeton}/pdf" ` +
+        `download="${cardPdfName(cardCode(row.numero))}">Télécharger</a></div>`
       : "") +
-    "</main>" +
-    '<script src="/carte.js" defer></script>';
+    "</main>";
 
   return htmlPage(`Carte de membre ${cardCode(row.numero)} – ACCA`, body);
+}
+
+// GET /carte/<jeton>/pdf — la carte au format carte bancaire, photo comprise.
+export async function cardPdfDownload(env, jeton, origin) {
+  const row = await getCardByToken(env, jeton);
+  if (!row || !isCardValid(row, row)) return missingPage();
+  const code = cardCode(row.numero);
+  return new Response(await buildPdf(env, row, row, origin), {
+    headers: {
+      "content-type": "application/pdf",
+      "content-disposition": `attachment; filename="${cardPdfName(code)}"`,
+      "cache-control": "no-store",
+      "x-robots-tag": "noindex, nofollow",
+    },
+  });
 }
 
 /* ---------- Photo de la carte ---------- */

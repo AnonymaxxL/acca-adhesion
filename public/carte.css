@@ -89,8 +89,10 @@
 .member-status strong { font-size: 1rem; }
 .member-status-ok { background: #e3f4ea; color: var(--ok); }
 .member-status-ko { background: #fde8ec; color: var(--error); }
+/* Sur le lien de l'adhérent, seulement la carte : l'état est pour qui scanne le QR code. */
+.carte-adherent .member-status { display: none; }
 
-/* ---------- Photo et impression ---------- */
+/* ---------- Photo et téléchargement ---------- */
 .carte-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 16px; }
 .carte-tools[hidden] { display: none; }
 .carte-tools .notice { flex-basis: 100%; margin: 0; }
@@ -106,6 +108,7 @@
   cursor: pointer;
 }
 .carte-actions { display: flex; justify-content: flex-end; margin-top: 16px; }
+.carte-actions .btn { text-decoration: none; }
 .carte-tools + .carte-actions { margin-top: 12px; }
 
 /* ---------- Carte introuvable ---------- */
@@ -129,31 +132,4 @@
   .member-card .member-card-name { font-size: .92rem; }
   .member-card-foot { padding: 5px 14px; border-radius: 0 0 13px 13px; font-size: .6rem; }
   .photo-plus { font-size: 1.3rem; }
-}
-
-/* ---------- Impression : la carte seule, au format carte bancaire ---------- */
-@media print {
-  @page { margin: 12mm; }
-  .carte-body { display: block; min-height: 0; padding: 0; background: #fff; }
-  .member-status, .carte-tools, .carte-actions, .member-card-photo-add { display: none; }
-  .member-card {
-    width: 85.6mm;
-    height: 54mm;
-    aspect-ratio: auto;
-    border-radius: 3.5mm;
-    box-shadow: none;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
-  .member-card-head { padding: 2.4mm 4mm 1.8mm; border-bottom-width: .7mm; }
-  .member-card-logo { height: 8.5mm; }
-  .member-card-kind { font-size: 5.5pt; }
-  .member-card-body { gap: 3mm; padding: 2.2mm 4mm; }
-  .member-card-photo { width: 16.5mm; border-radius: 1.5mm; }
-  .member-card dl { gap: 1mm; }
-  .member-card dt { font-size: 4.6pt; }
-  .member-card dd { font-size: 7pt; margin-top: .2mm; }
-  .member-card .member-card-name { font-size: 8.5pt; }
-  .member-card-qr { width: 17mm; }
-  .member-card-foot { padding: 1.1mm 4mm; border-radius: 0 0 3.3mm 3.3mm; font-size: 4.8pt; }
 }

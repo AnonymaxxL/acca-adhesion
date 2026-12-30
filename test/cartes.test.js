@@ -49,18 +49,18 @@ test("ce que l'admin voit de la carte", () => {
   assert.equal(c.active, true);
 });
 
-test("e-mail de la carte : nom, numéro, lien, et HTML échappé", () => {
+test("e-mail de la carte : pièce jointe annoncée, bouton photo, HTML échappé", () => {
   const demande = { prenom: "Aïcha <b>", nom: "Testeuse" };
   assert.equal(memberName({ prenom: "Aïcha", nom: "Testeuse" }), "Aïcha TESTEUSE");
-  const mail = cardEmail(demande, { code: "ACCA-0001", lien: "https://x.dev/carte/abc", depuis: "26/12/2026" }, env);
+  const mail = cardEmail(demande, { lien: "https://x.dev/carte/abc#cle=k", photo: false }, env);
   assert.equal(mail.subject, "ACCA — Votre carte de membre");
   assert.equal(mail.tag, "carte");
-  assert.match(mail.text, /Carte de membre n° ACCA-0001\nAïcha <b> TESTEUSE\nMembre depuis le 26\/12\/2026/);
-  assert.match(mail.text, /Afficher ma carte :\nhttps:\/\/x\.dev\/carte\/abc/);
-  assert.match(mail.html, /ACCA-0001/);
-  assert.match(mail.html, /href="https:\/\/x\.dev\/carte\/abc"/);
-  assert.match(mail.html, /Aïcha &lt;b&gt; TESTEUSE/);
-  assert.doesNotMatch(mail.html, /<b> TESTEUSE/);
+  assert.match(mail.text, /Votre carte de membre est en pièce jointe ci-dessous\./);
+  assert.match(mail.text, /Ajouter ma photo :\nhttps:\/\/x\.dev\/carte\/abc#cle=k/);
+  assert.match(mail.html, /href="https:\/\/x\.dev\/carte\/abc#cle=k"/);
+  assert.match(mail.html, /Bonjour Aïcha &lt;b&gt;,/);
+  assert.doesNotMatch(mail.html, /Aïcha <b>/);
+  assert.match(cardEmail(demande, { lien: "https://x.dev/carte/abc", photo: true }, env).text, /Changer ma photo :/);
 });
 
 test("export Excel : colonnes de la carte", () => {
